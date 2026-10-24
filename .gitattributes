@@ -1,0 +1,5 @@
+* text=auto
+# 公式ページの実物（テストの入力）は、取得したときの改行のまま保存する
+tests/LangGenLab.Tests/Fixtures/* -text
+*.png binary
+*.ico binary

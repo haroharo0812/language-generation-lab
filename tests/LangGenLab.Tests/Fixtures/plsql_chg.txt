@@ -1,0 +1,547 @@
+<!DOCTYPE html
+  SYSTEM "about:legacy-compat">
+<html xml:lang="en-us" lang="en-us">
+   <head>
+      <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+      <meta name="DC.Type" content="topic">
+      <meta name="DC.Title" content="Changes in This Release for Oracle AI Database PL/SQL Language Reference">
+      <meta name="DC.Format" content="XHTML">
+      <meta name="DC.Identifier" content="topic">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta http-equiv="X-UA-Compatible" content="IE=edge">
+      <title>Changes in This Release for Oracle AI Database PL/SQL Language Reference</title>
+      <meta property="og:site_name" content="Oracle Help Center">
+      <meta property="og:title" content="Database PL/SQL Language Reference ">
+      <meta property="og:description" content>
+      <link rel="stylesheet" href="/sp_common/book-template/ohc-book-template/css/book.css">
+      <link rel="shortcut icon" href="/sp_common/book-template/ohc-common/img/favicon.ico">
+      <meta name="application-name" content="Database PL/SQL Language Reference">
+      <meta name="generator" content="DITA Open Toolkit version 1.8.5 (Mode = doc)">
+      <meta name="plugin" content="SP_docbuilder HTML plugin release 18.2.2">
+      <link rel="alternate" href="database-pl-sql-language-reference.pdf" title="PDF File" type="application/pdf">
+      <link rel="schema.dcterms" href="http://purl.org/dc/terms/">
+      <meta name="dcterms.created" content="2026-04-24T13:08:47-07:00">
+      <meta name="dcterms.title" content="Database PL/SQL Language Reference ">
+      <meta name="dcterms.dateCopyrighted" content="1996, 2026">
+      <meta name="dcterms.category" content="database">
+      <meta name="dcterms.identifier" content="G43964-05">
+      
+      <meta name="dcterms.product" content="en/database/oracle/oracle-database/26">
+      
+      <link rel="prev" href="preface.html" title="Previous" type="text/html">
+      <link rel="next" href="overview.html" title="Next" type="text/html">
+      <script>
+        document.write('<style type="text/css">');
+        document.write('body > .noscript, body > .noscript ~ * { visibility: hidden; }');
+        document.write('</style>');
+     </script>
+      <script data-main="/sp_common/book-template/ohc-book-template/js/book-config" src="/sp_common/book-template/requirejs/require.js"></script>
+      <script>
+            if (window.require === undefined) {
+                document.write('<script data-main="sp_common/book-template/ohc-book-template/js/book-config" src="sp_common/book-template/requirejs/require.js"><\/script>');
+                document.write('<link href="sp_common/book-template/ohc-book-template/css/book.css" rel="stylesheet"/>');
+            }
+        </script>
+      <script type="application/json" id="ssot-metadata">{"primary":{"category":{"short_name":"database","element_name":"Database","display_in_url":true},"suite":{"short_name":"oracle","element_name":"Oracle","display_in_url":true},"product_group":{"short_name":"not-applicable","element_name":"Not applicable","display_in_url":false},"product":{"short_name":"oracle-database","element_name":"Oracle Database","display_in_url":true},"release":{"short_name":"26","element_name":"Release 26","display_in_url":true}}}</script>
+      
+    <meta name="dcterms.release" content="Release 26">
+    <meta name="dcterms.isVersionOf" content="LNPLS">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Changes in This Release for Oracle AI Database PL/SQL Language Reference","datePublished":"2026-04-24 CST","dateModified":"2026-04-24 CST"}</script>
+    <script>window.ohcglobal || document.write('<script src="/en/dcommon/js/global.js">\x3C/script>')</script></head>
+   <body>
+      <div class="noscript alert alert-danger text-center" role="alert">
+         <a href="preface.html" class="pull-left"><span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span>Previous</a>
+         <a href="overview.html" class="pull-right">Next<span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span></a>
+         <span class="fa fa-exclamation-triangle" aria-hidden="true"></span> JavaScript must be enabled to correctly display this content
+        
+      </div>
+      <article class>
+         <a id="topic" name="topic"></a>
+         
+         <h2 id="LNPLS-topic" class="sect2"><span class="enumeration_chapter">1 </span>Changes in This Release for Oracle AI Database PL/SQL Language Reference
+         </h2>
+         <div class="ind">
+            <div class="sect2"><a id="GUID-2BA23846-37D0-4AFF-8150-DB9308D5265D" name="GUID-2BA23846-37D0-4AFF-8150-DB9308D5265D"></a><h3 id="LNPLS-GUID-2BA23846-37D0-4AFF-8150-DB9308D5265D" class="sect3">New Features in Release 26ai for Oracle AI
+                                Database PL/SQL Language Reference</h3>
+               <div>
+                  <p>For Oracle AI Database 26ai, PL/SQL Language Reference documents these new
+                                features and enhancements.</p>
+                  <div class="infoboxnotealso" id="GUID-2BA23846-37D0-4AFF-8150-DB9308D5265D__GUID-FA3CA50D-8B5D-4172-B263-9ACF2C78B35E">
+                     <p class="notep1">See Also:</p>
+                     <p><a href="/pls/topic/lookup?ctx=en/database/oracle/oracle-database/26/lnpls&amp;id=NFCOA" target="_blank"><span><cite>Oracle AI Database New
+                                        Features</cite></span></a> for the
+                                                  descriptions of all of the features that are new
+                                                  in Oracle AI Database Release 26ai
+                     </p>
+                  </div>
+               </div>
+               <div class="sect3"><a id="GUID-CB5AA548-7462-41C1-B00E-5313E7C0F316" name="GUID-CB5AA548-7462-41C1-B00E-5313E7C0F316"></a><h4 id="LNPLS-GUID-CB5AA548-7462-41C1-B00E-5313E7C0F316" class="sect4">SQL BOOLEAN Data Type</h4>
+                  <div>
+                     <p>Although <code class="codeph">BOOLEAN</code> support has already been available with
+        PL/SQL prior to this release, the <code class="codeph">BOOLEAN</code> data type is now supported by SQL
+        as well. This expansion of support provides improved compatibility between PL/SQL and
+        SQL.
+                     </p>
+                     <p>PL/SQL stored functions with <code class="codeph">BOOLEAN</code> parameter types are now
+            invokable directly from SQL. While PL/SQL functions with <code class="codeph">BOOLEAN</code>
+            arguments were already callable from SQL (with arguments of <code class="codeph">BOOLEAN</code>
+            type binds), <code class="codeph">BOOLEAN</code> expressions and <code class="codeph">BOOLEAN</code> literals
+            are now supported as well. Additionally, PL/SQL stored procedures and anonymous PL/SQL
+            blocks with host binds that expect values of the <code class="codeph">BOOLEAN</code> type are
+            invokable from C via OCI and other interfaces such as dynamic SQL and
+                <code class="codeph">DBMS_SQL</code>. It is also possible to call a C trusted or safe callout
+            with formal parameters of <code class="codeph">BOOLEAN</code> type.
+                     </p>
+                     <p><code class="codeph">BOOLEAN</code> defines in the <code class="codeph">INTO</code> and <code class="codeph">BULK COLLECT
+                INTO</code> clauses of a <code class="codeph">SELECT</code> statement inside a PL/SQL block
+            are supported.
+                     </p>
+                     <p>Implicit conversions between <code class="codeph">BOOLEAN</code> and number and
+            character types are supported. It is possible to assign number and character variables
+            and expressions to a <code class="codeph">BOOLEAN</code> variable. The function
+                <code class="codeph">to_boolean</code> has also been added to convert from number and character
+            types to the <code class="codeph">BOOLEAN</code> data type. The functions
+                <code class="codeph">to_number</code>, <code class="codeph">to_char</code>, and <code class="codeph">to_nchar</code>
+            now have <code class="codeph">BOOLEAN</code> overloads to convert <code class="codeph">BOOLEAN</code> values
+            to number or character types. You can use the <code class="codeph">CAST</code> operator to cast an
+            expression to the <code class="codeph">BOOLEAN</code> type as well.
+                     </p>
+                     <p>To enable the support of implicit conversion, the initialization parameter
+                <code class="codeph">PLSQL_IMPLICIT_CONVERSION_BOOL</code> must be set to
+            <code class="codeph">TRUE</code>. Explicit conversions such as <code class="codeph">CAST</code> and
+                <code class="codeph">to_char</code> do not depend on the parameter, so will work regardless of
+            whether <code class="codeph">PLSQL_IMPLICIT_CONVERSION_BOOL</code> is set to <code class="codeph">TRUE</code>
+            or <code class="codeph">FALSE</code>. For more information about using
+                <code class="codeph">PLSQL_IMPLICIT_CONVERSION_BOOL</code>, see <a href="/pls/topic/lookup?ctx=en/database/oracle/oracle-database/26/lnpls&amp;id=REFRN-GUID-800A5C74-4DFE-4A23-A9A8-85791AC1DA8C" target="_blank"><span><cite>Oracle AI Database
+                                        Reference</cite></span></a>.
+                     </p>
+                     <p>All DML operations from PL/SQL take <code class="codeph">BOOLEAN</code> variables in
+            both <code class="codeph">IN</code> and <code class="codeph">OUT</code> binds, including array
+                <code class="codeph">IN</code> binds and array <code class="codeph">OUT</code> binds. DML triggers support
+                <code class="codeph">BOOLEAN</code> binds (both <code class="codeph">IN</code> and <code class="codeph">OUT</code>
+            binds) and <code class="codeph">BOOLEAN</code> column references in the <code class="codeph">WHEN</code>
+            clause.
+                     </p>
+                     <p>Pipelined table functions and polymorphic table functions (PTF) support returning columns
+            of <code class="codeph">BOOLEAN</code> data type.
+                     </p>
+                     <p>It is possible to invoke Java and JavaScript stored procedures with
+            parameters of <code class="codeph">BOOLEAN</code> type from PL/SQL using call specifications with
+            parameters of <code class="codeph">BOOLEAN</code> type. PL/SQL procedures and anonymous blocks are
+            also invokable from Java using JDBC in the server or client-server environment.
+            Variables of <code class="codeph">BOOLEAN</code> type passed using OCI, dynamic SQL, or
+                <code class="codeph">DBMS_SQL</code> can be passed directly as <code class="codeph">BOOLEAN</code>.
+                     </p>
+                     <div class="infoboxnote" id="GUID-CB5AA548-7462-41C1-B00E-5313E7C0F316__GUID-249E801C-DB83-473C-92BA-BCDBE2CDD19D">
+                        <p class="notep1">Note:</p><code class="codeph">BOOL</code> can be used as an
+            abbreviation of <code class="codeph">BOOLEAN</code>.
+                     </div>
+                     <div class="infoboxnotealso" id="GUID-CB5AA548-7462-41C1-B00E-5313E7C0F316__GUID-BAA1658E-EF4D-4A82-8A88-EB50F76ED1BF">
+                        <p class="notep1">See Also:</p>
+                        <ul style="list-style-type: disc;" id="GUID-CB5AA548-7462-41C1-B00E-5313E7C0F316__UL_F2H_P3X_NKB">
+                           <li>
+                              
+                              <p><a href="/pls/topic/lookup?ctx=en/database/oracle/oracle-database/26/lnpls&amp;id=SQLRF-GUID-285FFCA8-390D-4FA9-9A51-47B84EF5F83A" target="_blank"><span><cite>Oracle AI Database SQL
+                                        Language Reference</cite></span></a> for more
+                        information about the SQL <code class="codeph">BOOLEAN</code> data type
+                              </p>
+                              
+                           </li>
+                           <li>
+                              
+                              <p><a href="/pls/topic/lookup?ctx=en/database/oracle/oracle-database/26/lnpls&amp;id=SQLRF-GUID-6DB331B5-0F34-4215-9A20-16AEA9D7FF4B" target="_blank"><span><cite>Oracle AI Database SQL
+                                        Language Reference</cite></span></a> for more
+                        information about data conversion rules
+                              </p>
+                              
+                           </li>
+                        </ul>
+                     </div>
+                     <div class="example" id="GUID-CB5AA548-7462-41C1-B00E-5313E7C0F316__GUID-65158A17-6586-4341-ABCE-FEF6281B8D7F">
+                        <p class="titleinexample">Example 1-1 Calling a PL/SQL Function with BOOLEAN Argument from SQL</p>
+                        
+                        <pre class="pre codeblock"><code>CREATE OR REPLACE FUNCTION useBool(<span class="bold">p1 BOOLEAN</span>) RETURN NUMBER AS
+BEGIN
+    IF p1 THEN RETURN 100;
+    ELSE
+        RETURN 200;
+    END IF;
+END;
+/
+
+SET SERVEROUTPUT ON;
+DECLARE
+    v1 NUMBER;
+    <span class="bold">v2 BOOLEAN := TRUE</span>;
+BEGIN
+    SELECT <span class="bold">useBool(v2)</span> INTO v1 FROM dual; --boolean argument function called from SELECT
+    DBMS_OUTPUT.PUT_LINE(v1);
+END;
+/</code></pre>
+                        <p>Result:</p>
+                        <pre class="pre codeblock"><code>100</code></pre>
+                        </div>
+                  </div>
+               </div>
+               <div class="sect3"><a id="GUID-740F26F1-441B-4BD5-9301-E9224D8F0B29" name="GUID-740F26F1-441B-4BD5-9301-E9224D8F0B29"></a><h4 id="LNPLS-GUID-740F26F1-441B-4BD5-9301-E9224D8F0B29" class="sect4">SQL VECTOR Data Type</h4>
+                  <div>
+                     <p>With Oracle AI Database Release 26ai, PL/SQL supports the
+            <code class="codeph">VECTOR</code> data type along with vector operations.
+                     </p>
+                     <p>The <code class="codeph">VECTOR</code> data type is introduced to support Artificial Intelligence
+            workloads with Oracle AI Vector Search. Along with the new data type, vector operations
+            including distance functions are provided to manage vectors in the database. In PL/SQL,
+            the <code class="codeph">VECTOR</code> data type is supported as its own distinct scalar family
+            type and can be used in the same way as any other data type in PL/SQL.
+                     </p>
+                     <p>For more information about vectors in PL/SQL, see <a href="sql-data-types.html#GUID-160C5139-EDBE-40BE-8DB4-1CA4E8A1CA46" title="A vector value is an array of non-null numeric values, all of which are of the same numeric type. A vector in PL/SQL has two storage attributes; the number of values constituting the vector is its dimension and the numeric type of the values is its format.">VECTOR Data Type</a>.
+                     </p>
+                     <p>For information about Oracle AI Vector Search and general support for
+            vectors in the database, see <a href="/pls/topic/lookup?ctx=en/database/oracle/oracle-database/26/lnpls&amp;id=VECSE-GUID-107FCC1B-EF68-4966-83CE-B7C4244E47A2" target="_blank"><span><cite>Oracle AI Database AI
+                                        Vector Search User's Guide</cite></span></a>.
+                     </p>
+                  </div>
+               </div>
+               <div class="sect3"><a id="GUID-9EE96980-43F9-4068-893E-C191CD83ACA6" name="GUID-9EE96980-43F9-4068-893E-C191CD83ACA6"></a><h4 id="LNPLS-GUID-9EE96980-43F9-4068-893E-C191CD83ACA6" class="sect4">IF [NOT] EXISTS Syntax Support</h4>
+                  <div>
+                     <p>The clauses <code class="codeph">IF NOT EXISTS</code> and <code class="codeph">IF EXISTS</code>
+        are supported by <code class="codeph">CREATE</code>, <code class="codeph">ALTER</code>, and <code class="codeph">DROP</code>
+        DDL statements. They are used to suppress potential errors otherwise raised by the existence
+        or non-existence of a given object, allowing you to write idempotent DDL
+        scripts.
+                     </p>
+                     <p>The <code class="codeph">IF NOT EXISTS</code> clause is supported by the
+                <code class="codeph">CREATE</code> DDL statement to prevent errors from being thrown if an
+            object with the given name already exists. If the object does already exist, the command
+            is ignored and the original object remains unchanged.
+                     </p>
+                     <p>On the flip side, the <code class="codeph">IF EXISTS</code> clause suppresses errors
+            when used with <code class="codeph">ALTER</code> and <code class="codeph">DROP</code> DDL statements. In the
+            case that no object by the given name exists, the command is ignored and no object is
+            affected by <code class="codeph">ALTER</code> or <code class="codeph">DROP</code>.
+                     </p>
+                     <p>The use or exclusion of the clause provides you more control depending on
+            whether you need to know if an object exists before executing a DDL statement. With this
+            flexibility, you can determine whether you would rather have the statement ignored or
+            have an error raised in the event the object exists (or doesn't exist).</p>
+                     <div class="infoboxnote" id="GUID-9EE96980-43F9-4068-893E-C191CD83ACA6__GUID-902DC449-0746-4B9E-84B6-613622FB8178">
+                        <p class="notep1">Note:</p><code class="codeph">IF NOT EXISTS</code> cannot be used in combination with <code class="codeph">OR
+                REPLACE</code> in commands using the <code class="codeph">CREATE</code> DDL statement.
+                     </div>
+                     <div class="infoboxnotealso" id="GUID-9EE96980-43F9-4068-893E-C191CD83ACA6__GUID-BAA1658E-EF4D-4A82-8A88-EB50F76ED1BF">
+                        <p class="notep1">See Also:</p>
+                        <ul style="list-style-type: disc;" id="GUID-9EE96980-43F9-4068-893E-C191CD83ACA6__UL_F2H_P3X_NKB">
+                           <li><a href="sql-statements-for-stored-plsql-units.html#GUID-C918310F-F1BB-41D7-9466-B558B70DDFFE" title="This chapter explains how to use the SQL statements that create, change, and drop stored PL/SQL units.">SQL Statements for Stored PL/SQL Units</a> for information about the semantics used to implement <code class="codeph">IF</code>
+                        [<code class="codeph">NOT</code>] <code class="codeph">EXISTS</code> with different object
+                    types
+                           </li>
+                           <li>
+                              
+                              <p><a href="/pls/topic/lookup?ctx=en/database/oracle/oracle-database/26/lnpls&amp;id=ADFNS-GUID-3818B089-D99D-437C-862F-CBD276BDA3F1" target="_blank"><span><cite>Oracle AI Database
+                                        Development Guide</cite></span></a>
+                        for more information about using the <code class="codeph">IF</code>
+                            [<code class="codeph">NOT</code>] <code class="codeph">EXISTS</code> clause
+                              </p>
+                              
+                           </li>
+                        </ul>
+                     </div>
+                     <div class="example" id="GUID-9EE96980-43F9-4068-893E-C191CD83ACA6__GUID-2A88F50F-2864-4AD0-B096-BEF9676065D3">
+                        <p class="titleinexample">Example 1-2 CREATE PROCEDURE with IF NOT EXISTS</p>
+                        
+                        
+                        <p>Executing this statement one time results in the creation of procedure
+                    <code class="codeph">hello</code>, assuming a procedure by the same name does not already
+                exist in your schema.
+                        </p>
+                        <pre class="pre codeblock"><code>CREATE PROCEDURE IF NOT EXISTS hello AS
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('Hello there');
+END;
+/</code></pre>
+                        <p>Executing the statement additional times, even with an altered procedure body,
+                results in no error. The original body remains unchanged.</p>
+                        <pre class="pre codeblock"><code>CREATE PROCEDURE IF NOT EXISTS hello AS
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('Second hello');
+END;
+/</code></pre>
+                        <div class="infoboxnote" id="GUID-9EE96980-43F9-4068-893E-C191CD83ACA6__GUID-6BD7EA00-E998-4098-8C34-CB19A663F55E">
+                           <p class="notep1">Note:</p>The same output message will be
+                displayed, in this case <code class="codeph">Procedure created</code>, regardless of whether
+                the command is ignored or executed. This ensures that you can write DDL scripts that
+                are idempotent. The same holds true for <code class="codeph">ALTER</code>,
+                    <code class="codeph">CREATE</code>, and <code class="codeph">DROP</code> statements.
+                        </div>
+                        
+                        <p>The procedure text is the same before and after the second statement is executed.</p>
+                        <pre class="pre codeblock"><code>SELECT TEXT FROM USER_SOURCE WHERE NAME='HELLO';
+
+TEXT
+-------------------------------------------
+procedure            hello
+AS BEGIN
+DBMS_OUTPUT.PUT_LINE('Hello there');
+END;</code></pre>
+                        </div>
+                  </div>
+               </div>
+               <div class="sect3"><a id="GUID-B049F862-04B0-4F96-8AC3-98E55A0EB601" name="GUID-B049F862-04B0-4F96-8AC3-98E55A0EB601"></a><h4 id="LNPLS-GUID-B049F862-04B0-4F96-8AC3-98E55A0EB601" class="sect4">Extended CASE Controls</h4>
+                  <div>
+                     <p>The simple <code class="codeph">CASE</code> statement is extended in PL/SQL to support
+        the use of dangling predicates and choice lists, allowing for simplified and less redundant
+        code.
+                     </p>
+                     <p>Dangling predicates are ordinary expressions with their left operands missing that can be
+            used as a <code class="codeph">selector_value</code> either instead of or in combination with any
+            number of literals or expressions. With dangling predicates, more complicated
+            comparisons can be made without requiring a searched <code class="codeph">CASE</code>
+            statement.
+                     </p>
+                     <div class="infoboxnote" id="GUID-B049F862-04B0-4F96-8AC3-98E55A0EB601__GUID-F7BB233C-CC13-44FF-8BE5-2FCB3CF51167">
+                        <p class="notep1">Note:</p>Currently, the dangling predicates <code class="codeph">IS JSON</code> and <code class="codeph">IS OF</code>
+            are not supported.
+                     </div>
+                     <p>Comma separated lists of choices are now supported in the <code class="codeph">WHEN</code> clause(s)
+            of a simple <code class="codeph">CASE</code> statement. They can help streamline code by allowing
+            for the consolidation of multiple <code class="codeph">selector_value</code> options that
+            correspond to the same result.
+                     </p>
+                     <div class="infoboxnotealso" id="GUID-B049F862-04B0-4F96-8AC3-98E55A0EB601__GUID-BAA1658E-EF4D-4A82-8A88-EB50F76ED1BF">
+                        <p class="notep1">See Also:</p>
+                        <ul style="list-style-type: disc;" id="GUID-B049F862-04B0-4F96-8AC3-98E55A0EB601__UL_F2H_P3X_NKB">
+                           <li><a href="expressions.html#GUID-F52A70F5-87E1-4AAE-9388-FE56E1ED5598">Simple CASE Expression</a> for more information about using the extended case controls
+                    and for an example that uses a choice list
+                           </li>
+                           <li><a href="conditional-selection-statements.html#GUID-3937FEB2-96A1-456B-AD9E-09B627DF0939">Simple CASE Statement</a> for more information about using the extended
+                        <code class="codeph">CASE</code> controls and for an example that uses dangling
+                    predicates
+                           </li>
+                           <li><a href="CASE-statement.html#GUID-F4251A23-0284-4990-A156-00A92F83BC35" title="The CASE statement chooses from a sequence of conditions and runs a corresponding statement.">CASE Statement</a> for information on the syntax and semantics of simple <code class="codeph">CASE</code>
+                    statements, including the extended <code class="codeph">CASE</code> controls
+                           </li>
+                        </ul>
+                     </div>
+                  </div>
+               </div>
+               <div class="sect3"><a id="GUID-0231FDC8-9A69-4D8A-9FA6-11462308BE59" name="GUID-0231FDC8-9A69-4D8A-9FA6-11462308BE59"></a><h4 id="LNPLS-GUID-0231FDC8-9A69-4D8A-9FA6-11462308BE59" class="sect4">JSON Constructor and JSON_VALUE Support of
+        PL/SQL Aggregate Types</h4>
+                  <div>
+                     <p>The JSON constructor can now accept a PL/SQL aggregate type and return a
+        JSON object or array populated with the aggregate type data. Conversely, the built-in
+        function <code class="codeph">json_value</code> now supports PL/SQL aggregate types in the
+            <code class="codeph">RETURNING</code> clause, mapping from JSON to the specified aggregate
+        type.
+                     </p>
+                     <p>All PL/SQL record field and collection data element type constraints are
+            honored by <code class="codeph">json_value</code>, including character max length, integer range
+            checks, and not null constraints.
+                     </p>
+                     <p>SQL objects and PL/SQL record type instances, including implicit records
+            created by the <code class="codeph">%ROWTYPE</code> attribute, are allowed as valid input to the
+            JSON constructor. Expanded support for user defined types as input streamlines data
+            interchange between PL/SQL applications and languages that support JSON.
+                     </p>
+                     <div class="infoboxnotealso" id="GUID-0231FDC8-9A69-4D8A-9FA6-11462308BE59__GUID-BAA1658E-EF4D-4A82-8A88-EB50F76ED1BF">
+                        <p class="notep1">See Also:</p>
+                        <ul style="list-style-type: disc;" id="GUID-0231FDC8-9A69-4D8A-9FA6-11462308BE59__UL_F2H_P3X_NKB">
+                           <li>
+                              
+                              <p><a href="sql-data-types.html#GUID-4B5AE6EE-6762-4125-A44F-73EFA4B37526" title="The built-in function json_value supports scalar data type mappings as well as mappings from JSON objects to user-defined PL/SQL types. Given an instance of a user-defined PL/SQL or SQL aggregate type, the PL/SQL JSON constructor returns a corresponding JSON object or JSON array type instance.">PL/SQL and JSON Type Conversions</a> for more information about using
+                            <code class="codeph">json_value</code> and the JSON constructor with PL/SQL
+                        aggregate types
+                              </p>
+                              
+                           </li>
+                           <li>
+                              
+                              <p><a href="/pls/topic/lookup?ctx=en/database/oracle/oracle-database/26/lnpls&amp;id=ADJSN-GUID-F04556DD-B435-425E-8EA6-FBE636FEEA2C" target="_blank"><span><cite>Oracle AI Database JSON
+                                        Developer’s Guide</cite></span></a> for details about the
+                        JSON constructor
+                              </p>
+                              
+                           </li>
+                           <li>
+                              
+                              <p><a href="/pls/topic/lookup?ctx=en/database/oracle/oracle-database/26/lnpls&amp;id=ADJSN-GUID-622170D8-7BAD-4F5F-86BF-C328451FC3BE" target="_blank"><span><cite>Oracle AI Database JSON
+                                        Developer’s Guide</cite></span></a> for information about
+                        using <code class="codeph">json_value</code> to instantiate a user-defined object-type
+                        or collection-type instance
+                              </p>
+                              
+                           </li>
+                        </ul>
+                     </div>
+                  </div>
+               </div>
+               <div class="sect3"><a id="GUID-F3647EC0-F4B5-4ABF-8C28-39334E69B198" name="GUID-F3647EC0-F4B5-4ABF-8C28-39334E69B198"></a><h4 id="LNPLS-GUID-F3647EC0-F4B5-4ABF-8C28-39334E69B198" class="sect4">SQL Transpiler</h4>
+                  <div>
+                     <p>The SQL Transpiler automatically and wherever possible converts (transpiles)
+        PL/SQL functions within SQL into SQL expressions, without user intervention.</p>
+                     <p>The conversion operation is transparent to users and can improve performance by
+            reducing overhead accrued from switching between the SQL and PL/SQL runtime.</p>
+                     <div class="infoboxnotealso" id="GUID-F3647EC0-F4B5-4ABF-8C28-39334E69B198__GUID-BAA1658E-EF4D-4A82-8A88-EB50F76ED1BF">
+                        <p class="notep1">See Also:</p>
+                        <ul style="list-style-type: disc;" id="GUID-F3647EC0-F4B5-4ABF-8C28-39334E69B198__UL_F2H_P3X_NKB">
+                           <li>
+                              
+                              <p><a href="SQL_MACRO-clause.html#GUID-292C3A17-2A4B-4EFB-AD38-68DF6380E5F7" title="The SQL_MACRO clause marks a function as a SQL macro which can be used as either a scalar expression or a table expression.">SQL_MACRO Clause</a> for information about how standard PL/SQL functions can be used as an
+                        alternative to <code class="codeph">SCALAR</code> macros due to the SQL Transpiler
+                              </p>
+                              
+                           </li>
+                           <li>
+                              
+                              <p><a href="/pls/topic/lookup?ctx=en/database/oracle/oracle-database/26/lnpls&amp;id=TGSQL-GUID-C25CC846-7515-4527-8345-DAE2896EDAC8" target="_blank"><span><cite>Oracle AI Database SQL
+                                        Tuning Guide</cite></span></a> for details about the SQL
+                        Transpiler
+                              </p>
+                              
+                           </li>
+                        </ul>
+                     </div>
+                  </div>
+               </div>
+               <div class="sect3"><a id="GUID-4CAB8EA7-0616-47A6-A57C-FC9FC63E6F33" name="GUID-4CAB8EA7-0616-47A6-A57C-FC9FC63E6F33"></a><h4 id="LNPLS-GUID-4CAB8EA7-0616-47A6-A57C-FC9FC63E6F33" class="sect4">Oracle AI Database 26ai, Release
+                                Update 23.7</h4>
+                  <div>
+                     <p>For Oracle AI Database 26ai, Release Update 23.7, PL/SQL Language Reference
+                documents these new features and enhancements.</p>
+                  </div>
+                  <div class="sect4"><a id="GUID-14733F11-C63A-4D14-B5E8-488CB3FDCBAC" name="GUID-14733F11-C63A-4D14-B5E8-488CB3FDCBAC"></a><h5 id="LNPLS-GUID-14733F11-C63A-4D14-B5E8-488CB3FDCBAC" class="sect5">Jaccard Distance Metric</h5>
+                     <div>
+                        <p>With Oracle AI Database Release 26ai, Release Update 23.7, PL/SQL supports
+        the Jaccard distance metric, used with vector similarity search.</p>
+                        <p>The Jaccard similarity is used to determine the share of significant
+            (non-zero) attributes common between two asymmetric <code class="codeph">BINARY</code> vectors. The
+            distance metric is applicable only to <code class="codeph">BINARY</code> vectors.
+                        </p>
+                        <p>For more information about using vectors in PL/SQL, see <a href="sql-data-types.html#GUID-160C5139-EDBE-40BE-8DB4-1CA4E8A1CA46" title="A vector value is an array of non-null numeric values, all of which are of the same numeric type. A vector in PL/SQL has two storage attributes; the number of values constituting the vector is its dimension and the numeric type of the values is its format.">VECTOR Data Type</a>.
+                        </p>
+                        <p>For more information about the Jaccard similarity, see <a href="/pls/topic/lookup?ctx=en/database/oracle/oracle-database/26/lnpls&amp;id=VECSE-GUID-9220C77A-0AE1-4E87-838A-3D1F01F9341F" target="_blank"><span><cite>Oracle AI Database AI
+                                        Vector Search User's Guide</cite></span></a>.
+                        </p>
+                     </div>
+                  </div>
+                  <div class="sect4"><a id="GUID-6B6CA918-73E2-435A-AFD9-DC6F0A1678CE" name="GUID-6B6CA918-73E2-435A-AFD9-DC6F0A1678CE"></a><h5 id="LNPLS-GUID-6B6CA918-73E2-435A-AFD9-DC6F0A1678CE" class="sect5">BINARY Vector Support</h5>
+                     <div>
+                        <p>With Oracle AI Database Release 26ai, Release Update 23.7, PL/SQL supports
+        the <code class="codeph">BINARY</code> vector format.
+                        </p>
+                        <p>The <code class="codeph">BINARY</code> format is now supported by the
+                <code class="codeph">VECTOR</code> data type in PL/SQL.
+                        </p>
+                        <p>For more information about vectors in PL/SQL, see <a href="sql-data-types.html#GUID-160C5139-EDBE-40BE-8DB4-1CA4E8A1CA46" title="A vector value is an array of non-null numeric values, all of which are of the same numeric type. A vector in PL/SQL has two storage attributes; the number of values constituting the vector is its dimension and the numeric type of the values is its format.">VECTOR Data Type</a>.
+                        </p>
+                        <p>For information about <code class="codeph">BINARY</code> vectors, see <a href="/pls/topic/lookup?ctx=en/database/oracle/oracle-database/26/lnpls&amp;id=VECSE-GUID-E05AC257-CBD6-4B0C-A29F-0116EF02EA3A" target="_blank"><span><cite>Oracle AI Database AI
+                                        Vector Search User's Guide</cite></span></a>.
+                        </p>
+                     </div>
+                  </div>
+                  <div class="sect4"><a id="GUID-FDF003B9-63F4-46FC-9FEA-8B3B1B1B19E7" name="GUID-FDF003B9-63F4-46FC-9FEA-8B3B1B1B19E7"></a><h5 id="LNPLS-GUID-FDF003B9-63F4-46FC-9FEA-8B3B1B1B19E7" class="sect5">VECTOR Dimension-wise Arithmetic
+        Support</h5>
+                     <div>
+                        <p>With Oracle AI Database Release 26ai, Release Update 23.7, PL/SQL supports
+        the <code class="codeph">VECTOR</code> data type in arithmetic operations.
+                        </p>
+                        <p>Dimension-wise addition, subtraction, and multiplication can be performed on
+            variables and columns of the <code class="codeph">VECTOR</code> data type.
+                        </p>
+                        <p>For more information about vector arithmetic in PL/SQL, see <a href="sql-data-types.html#GUID-3DC1FA9F-73D7-4774-910C-6D675F420631" title="PL/SQL natively supports the following base operations for use with the VECTOR data type:">VECTOR Operations Supported by PL/SQL</a>.
+                        </p>
+                        <p>For information about <code class="codeph">VECTOR</code> arithmetic and aggregation,
+            see <a href="/pls/topic/lookup?ctx=en/database/oracle/oracle-database/26/lnpls&amp;id=VECSE-GUID-D8B53EC8-C58C-40F5-8C6A-0EB3FFE610D6" target="_blank"><span><cite>Oracle AI Database AI
+                                        Vector Search User's Guide</cite></span></a>.
+                        </p>
+                     </div>
+                  </div>
+               </div>
+               <div class="sect3"><a id="GUID-0DB57589-45FE-40E5-91E5-F5B8550B361E" name="GUID-0DB57589-45FE-40E5-91E5-F5B8550B361E"></a><h4 id="LNPLS-GUID-0DB57589-45FE-40E5-91E5-F5B8550B361E" class="sect4">Oracle AI Database 26ai, Release
+                                Update 23.8</h4>
+                  <div>
+                     <p>For Oracle AI Database 26ai, Release Update 23.8, PL/SQL Language Reference
+                                documents these new features and enhancements.</p>
+                  </div>
+                  <div class="sect4"><a id="GUID-92EF80E9-2A40-4357-BCA9-D67B2AFE6573" name="GUID-92EF80E9-2A40-4357-BCA9-D67B2AFE6573"></a><h5 id="LNPLS-GUID-92EF80E9-2A40-4357-BCA9-D67B2AFE6573" class="sect5">SPARSE Vector Support</h5>
+                     <div>
+                        <p>With Oracle AI Database Release 26ai, Release Update 23.8, PL/SQL natively
+        supports the creation and declaration of <code class="codeph">SPARSE</code> vectors.
+                        </p>
+                        <p>Sparse vectors are vectors that typically have a large number of dimensions
+            but only a few of those dimensions have non-zero values. In certain cases, using
+                <code class="codeph">SPARSE</code> vectors can be more space-efficient and can improve
+            similarity search performance when compared with using <code class="codeph">DENSE</code>
+            vectors.
+                        </p>
+                        <p>If you are using RAC instances, you must enable Patch 37535524 using Oracle
+            RAC two-stage rolling updates to enable support for <code class="codeph">SPARSE</code> in PL/SQL.
+            For more information, see <a href="/pls/topic/lookup?ctx=en/database/oracle/oracle-database/26/lnpls&amp;id=RACAD-GUID-2669BDD9-7496-4BFA-9D1D-D18EE56CB497" target="_blank"><span><cite>Oracle Real Application
+                                        Clusters Administration and Deployment Guide</cite></span></a>.
+                        </p>
+                        <p>For more information about <code class="codeph">SPARSE</code> vectors in PL/SQL, see <a href="sql-data-types.html#GUID-160C5139-EDBE-40BE-8DB4-1CA4E8A1CA46" title="A vector value is an array of non-null numeric values, all of which are of the same numeric type. A vector in PL/SQL has two storage attributes; the number of values constituting the vector is its dimension and the numeric type of the values is its format.">VECTOR Data Type</a>.
+                        </p>
+                        <p>For information about <code class="codeph">SPARSE</code> vectors, see <a href="/pls/topic/lookup?ctx=en/database/oracle/oracle-database/26/lnpls&amp;id=VECSE-GUID-6015566C-3277-4A3C-8DD0-08B346A05478" target="_blank"><span><cite>Oracle AI Database AI
+                                        Vector Search User's Guide</cite></span></a>.
+                        </p>
+                     </div>
+                  </div>
+               </div>
+               <div class="sect3"><a id="GUID-61F2B8A8-0D78-4737-876F-8079FEB5D5AB" name="GUID-61F2B8A8-0D78-4737-876F-8079FEB5D5AB"></a><h4 id="LNPLS-GUID-61F2B8A8-0D78-4737-876F-8079FEB5D5AB" class="sect4">Oracle AI Database 26ai, Release
+        Update 23.26.0</h4>
+                  <div>
+                     <p>For Oracle AI Database 26ai, Release Update 23.26.0, PL/SQL Language
+        Reference documents these new features and enhancements.</p>
+                  </div>
+                  <div class="sect4"><a id="GUID-03B0A00C-D87D-43E7-A5E6-A13931B96B9C" name="GUID-03B0A00C-D87D-43E7-A5E6-A13931B96B9C"></a><h5 id="LNPLS-GUID-03B0A00C-D87D-43E7-A5E6-A13931B96B9C" class="sect5">New RESETTABLE Clause</h5>
+                     <div>
+                        <p>With Oracle AI Database Release 26ai, Release Update 23.26.0, PL/SQL
+        supports the <code class="codeph">RESETTABLE</code> clause.
+                        </p>
+                        <p>The <code class="codeph">RESETTABLE</code> clause lets you indicate that a package can
+            discard its state during reinstantiation without issue. This allows you to avoid the
+            error <code class="codeph">ORA-4068: existing state of packages has been discarded</code> during
+            patches when you know that the package state does not need to be retained.
+                        </p>
+                        <p>For information about using the <code class="codeph">RESETTABLE</code> clause, see
+                <a href="RESETTABLE-clause.html#GUID-6368E63A-15C8-45D9-ACAC-624A2ABBE8A3" title="The RESETTABLE clause is used to mark whether a PL/SQL unit's state can be discarded by the session when the unit deems it safe to do so.">RESETTABLE Clause</a>.
+                        </p>
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <div class="sect2"><a id="GUID-07213C80-02A0-44EF-9BDF-77DFA6EBAC4D" name="GUID-07213C80-02A0-44EF-9BDF-77DFA6EBAC4D"></a><h3 id="LNPLS-GUID-07213C80-02A0-44EF-9BDF-77DFA6EBAC4D" class="sect3">Deprecated Features</h3>
+               <div>
+                  <p>The following features are deprecated, and may be desupported in a future release.</p>
+                  <div class="section">
+                     <p>The command<code class="codeph"> ALTER TYPE</code> ... <code class="codeph">INVALIDATE</code> is deprecated. Use the <code class="codeph">CASCADE</code> clause instead.
+                     </p>
+                     <p>The <code class="codeph">REPLACE</code> clause of <code class="codeph">ALTER TYPE</code> is deprecated. Use the <code class="codeph"><span class="codeinlineitalic">alter_method_spec</span></code> clause instead. Alternatively, you can recreate the type using the <code class="codeph">CREATE OR REPLACE TYPE</code> statement.
+                     </p>For the syntax and semantics, see <a href="ALTER-TYPE-statement.html#GUID-A8B449E7-E3A8-48F4-A4C6-5BB87B1841CD" title="Use the ALTER TYPE statement to add or drop member attributes or methods. You can change the existing properties of an object type, and you can modify the scalar attributes of the type. You can also use this statement to recompile the specification or body of the type or to change the specification of an object type by adding new object member subprogram specifications.">ALTER TYPE Statement</a></div>
+                  <div class="section">
+                     <p>Starting with Oracle Database 12c release 1 (12.1), the compilation parameter PLSQL_DEBUG is deprecated.</p>
+                     <p>To compile PL/SQL units for debugging, specify PLSQL_OPTIMIZE_LEVEL=1.</p>
+                     <p>For information about compilation parameters, see <a href="architecture-pl-sql.html#GUID-DF63BC59-22C2-4BA8-9240-F74D505D5102" title="PL/SQL units are affected by PL/SQL compilation parameters (a category of database initialization parameters). Different PL/SQL units—for example, a package specification and its body—can have different compilation parameter settings.">PL/SQL Units and Compilation Parameters</a>.
+                     </p>
+                     <p></p>
+                  </div>
+               </div>
+            </div>
+            <div class="sect2"><a id="GUID-E7835D60-15FD-4767-9E5D-8E5B0C4CD5D2" name="GUID-E7835D60-15FD-4767-9E5D-8E5B0C4CD5D2"></a><h3 id="LNPLS-GUID-E7835D60-15FD-4767-9E5D-8E5B0C4CD5D2" class="sect3">Desupported Features</h3>
+               <div>
+                  <p>No features in PL/SQL Language Reference have been desupported.</p>
+                  <div class="infoboxnotealso" id="GUID-E7835D60-15FD-4767-9E5D-8E5B0C4CD5D2__GUID-70E926C1-1E35-4937-B17D-BB06C439C5E9">
+                     <p class="notep1">See Also:</p>
+                     <ul style="list-style-type: disc;">
+                        <li><a href="/pls/topic/lookup?ctx=en/database/oracle/oracle-database/26/lnpls&amp;id=UPGRD" target="_blank"><span><cite>Oracle AI Database Upgrade
+                                        Guide</cite></span></a> for more
+                                                  information about desupported features in this
+                                                  release of Oracle AI Database
+                        </li>
+                     </ul>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </article>
+   </body>
+</html>
