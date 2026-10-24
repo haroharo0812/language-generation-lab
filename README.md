@@ -107,7 +107,8 @@
 - Ruby だけは `%LOCALAPPDATA%\Programs\LangGenLab-runtimes\ruby` に入れる。RubyInstaller の DLL は同梱の DLL を専用アセンブリ（bin\ruby_builtin_dlls の manifest）で読み込むが、Windows は AppContainer に書き込みを許したフォルダー（この PC の %LOCALAPPDATA% の大半）では専用アセンブリを使わず、ruby.exe が 0xC0150002 で止まるため（2026-10-24 にこの PC で確認）
 - 新しい版を入れ終えてから古い版のフォルダーを消す。ダウンロード・照合・展開・動作確認のどこかで失敗したら、それまで使っていた版はそのまま使える
 - 作成・最新化の記録は `t_environment_history`（いつ・何を・どの版からどの版へ・取得元・照合したハッシュ・結果・ログ）
-- Docker Desktop が起動に失敗したときは、6 分待たずに Docker 自身が書いた理由（backend.error.json）を表示する
+- Docker Desktop を起動する前に、前回の Docker が残した通信用のファイル（AF_UNIX ソケット）を片付ける（Windows から消せないものは docker-desktop の WSL の中から消す。Docker Desktop が動いている間は触らない）
+- それでも Docker Desktop が起動に失敗したときは、6 分待たずに Docker 自身が書いた理由（backend.error.json）を表示する
 
 ### 更新のしくみ
 
@@ -196,4 +197,4 @@ docs/screenshots      撮影した画面 32 枚
 - 2026-10-24 にこの PC で、PHP・Go・Ruby・Rust・Oracle を作成し、Node.js（24.18.0 → 24.22.1）・Python（3.14.6 → 3.15.1）・JDK（25.0.4.1 → 27.0.1.0.2）を最新化した（.NET SDK 10.0.402・PowerShell 7.6.8・TypeScript 7.0.2 は最新のため変更なし）。プレビュー版の作成（.NET 11 RC など）は、最新版の確認までは実際の配布元で確かめたが、入れてはいない
 - rustc の安定版は MIR にソースの行を付けず、構文木も書き出せない。行との対応は LLVM IR（-g の !DILocation）で見せ、構文の木は本アプリの構造解析で表す。PHP も構文木（AST）を外に出す標準の方法が無いので同じ
 - PL/SQL の構文木（DIANA）はデータベースの外から読めないので、PL/Scope が記録する宣言と参照の入れ子を「木」として見せる
-- Oracle のイメージ（約 850 MB）は、この PC の回線では container-registry.oracle.com からの取得に約 2 時間かかった（進み具合は画面に MB で出る）。Docker Desktop は、前回の異常終了で残った通信用ファイル（AF_UNIX ソケット）を Windows から消せずに起動に失敗していたため、WSL の中から消して起動した（同じ状態になると、アプリは Docker の出した理由と直し方を表示する）
+- Oracle のイメージ（約 850 MB）は、この PC の回線では container-registry.oracle.com からの取得に約 2 時間かかった（進み具合は画面に MB で出る）。Docker Desktop は、前回の異常終了で残った通信用ファイル（AF_UNIX ソケット）を Windows から消せずに起動に失敗していた。正常に終了しても残るため、アプリが起動前に WSL の中から片付けるようにした（Docker を止めた状態から PL/SQL の生成まで約 2 分半で確認）
