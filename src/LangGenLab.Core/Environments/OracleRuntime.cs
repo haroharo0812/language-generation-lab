@@ -326,6 +326,7 @@ public static partial class Docker
         }
 
         var desktop = FindDesktop() ?? throw new InvalidOperationException("Docker のエンジンが動いておらず、Docker Desktop も見つかりません。");
+        await CleanStaleSocketsAsync(progress, ct).ConfigureAwait(false);
         progress?.Report(new RuntimeProgress("Docker Desktop を起動しています（低スペックの PC では 1〜3 分かかります）…"));
         var started = DateTime.Now;
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(desktop) { UseShellExecute = true });
@@ -346,6 +347,57 @@ public static partial class Docker
         }
 
         throw new TimeoutException("Docker のエンジンが 6 分以内に起動しませんでした。Docker Desktop の画面を確かめてください。");
+    }
+
+    /// <summary>
+    /// Docker Desktop が動いていないときに、前回の Docker が残した通信用のファイル（AF_UNIX ソケット。Docker\run の中と
+    /// docker-secrets-engine\*.sock）を片付ける。残っていると Docker Desktop は起動時に消そうとして失敗し、止まってしまう。
+    /// この種のファイルは Windows からは消せない（エラー 1920）ことがあるので、そのときは Docker 自身の WSL ディストリビューション
+    /// （docker-desktop）の中から消す。Docker Desktop が動いている間は触らない。
+    /// </summary>
+    public static async Task CleanStaleSocketsAsync(IProgress<RuntimeProgress>? progress, CancellationToken ct)
+    {
+        if (System.Diagnostics.Process.GetProcessesByName("Docker Desktop").Length > 0 || System.Diagnostics.Process.GetProcessesByName("com.docker.backend").Length > 0)
+        {
+            return;
+        }
+
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var candidates = new List<string>();
+        var run = Path.Combine(local, "Docker", "run");
+        if (Directory.Exists(run))
+        {
+            candidates.AddRange(Directory.GetFiles(run));
+        }
+
+        var secrets = Path.Combine(local, "docker-secrets-engine");
+        if (Directory.Exists(secrets))
+        {
+            candidates.AddRange(Directory.GetFiles(secrets, "*.sock"));
+        }
+
+        var stuck = new List<string>();
+        foreach (var file in candidates.Where(f => File.GetAttributes(f).HasFlag(FileAttributes.ReparsePoint)))
+        {
+            try
+            {
+                File.Delete(file);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                stuck.Add(file);
+            }
+        }
+
+        if (stuck.Count == 0)
+        {
+            return;
+        }
+
+        progress?.Report(new RuntimeProgress($"前回の Docker が残した通信用のファイル {stuck.Count} 個を、Windows から消せないため WSL（docker-desktop）の中から片付けています…"));
+        var wsl = Path.Combine(Environment.SystemDirectory, "wsl.exe");
+        await ProcessRunner.RunAsync(wsl, ["-d", "docker-desktop", "-e", "sh", "-c", "for f in \"$@\"; do rm -f \"$(wslpath \"$f\")\"; done", "sh", .. stuck],
+            Path.GetTempPath(), TimeSpan.FromMinutes(2), ct).ConfigureAwait(false);
     }
 
     /// <summary>
