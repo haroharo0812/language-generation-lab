@@ -227,7 +227,7 @@ public static partial class LessonCatalog
             "このブロックは、データベースに送られると、その場でコンパイルされて実行される（名前の無いブロックは保存されない）。",
             PlsqlRef + "plsql-language-fundamentals.html",
             """
-            【このアプリでは本物を生成できません（Oracle Database が必要）。公式資料に沿った図解です】
+            【図解（公式資料に沿った説明）。［⑧ 実行環境］で Oracle AI Database Free を作成すると、本物のコンパイル結果（PL/Scope など）も見られます】
 
             ① 字句解析: DECLARE・BEGIN・END などの予約語、識別子 v_message、文字列 'こんにちは、PL/SQL'、記号 := || ( ) ; に分かれる。大文字小文字は区別しない。
             ② 構文解析: 「無名ブロック」の木になる。宣言部（変数宣言 1 つ）と実行部（プロシージャ呼び出し 2 つ）を持つ。
@@ -268,7 +268,7 @@ public static partial class LessonCatalog
             "%TYPE を使うと、このブロック（や保存したプログラム）は employees 表に依存する。表の列の型を変えると、保存したプログラムは無効（INVALID）になり、次の実行で再コンパイルされる。",
             PlsqlRef + "plsql-data-types.html",
             """
-            【図解（Oracle Database が必要なため）】
+            【図解（Oracle Database の中で起きること）】
 
             ① 意味解析で、employees.last_name%TYPE を表の定義から解決し、v_name の型を決める（例: VARCHAR2(25)）。
                保存したプログラム（プロシージャなど）なら、この依存関係が USER_DEPENDENCIES で見られる。

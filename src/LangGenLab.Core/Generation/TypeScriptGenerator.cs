@@ -6,7 +6,7 @@ namespace LangGenLab.Core.Generation;
 /// <summary>
 /// TypeScript を、公式のコンパイラー（tsc）で本当に JavaScript にする。
 /// ソースマップで、出力の JavaScript の各行が .ts の何行目から来たかを対応づけ、Node.js で実行する。
-/// tsc が無ければ、画面のボタンで npm から導入できる（<see cref="InstallAsync"/>）。
+/// tsc が無ければ、［⑧ 実行環境］で Node.js と TypeScript を作成できる（Environments.TypeScriptRuntime）。
 /// </summary>
 public sealed class TypeScriptGenerator : ILanguageGenerator
 {
@@ -23,29 +23,13 @@ public sealed class TypeScriptGenerator : ILanguageGenerator
         return tsc.Found ? ("tsc", tsc.Version) : null;
     }
 
-    /// <summary>このアプリ専用のフォルダーに TypeScript を npm で入れる（ほかの環境は変えない）。</summary>
-    public async Task<ProcessResult> InstallAsync(string version, CancellationToken cancellationToken)
-    {
-        var npm = await _tools.GetAsync("npm", cancellationToken).ConfigureAwait(false);
-        if (!npm.Found)
-        {
-            throw new InvalidOperationException("Node.js（npm）が見つかりません。TypeScript の導入には Node.js が必要です。");
-        }
-
-        Directory.CreateDirectory(_tools.TypeScriptToolDirectory);
-        var result = await ProcessRunner.RunAsync(npm.Path!, ["install", "--prefix", _tools.TypeScriptToolDirectory, "typescript@" + version, "--no-audit", "--no-fund"],
-            _tools.TypeScriptToolDirectory, TimeSpan.FromMinutes(5), cancellationToken).ConfigureAwait(false);
-        _tools.Forget("tsc");
-        return result;
-    }
-
     public async Task<GenerationResult> GenerateAsync(string code, GenerationOptions options, CancellationToken cancellationToken)
     {
         var result = new GenerationResult { LangCode = "typescript" };
         var tsc = await _tools.GetAsync("tsc", cancellationToken).ConfigureAwait(false);
         if (!tsc.Found)
         {
-            result.Note = "TypeScript コンパイラー（tsc）がまだありません。［TypeScript を導入］を押すと、このアプリ専用のフォルダーに npm で入れます（約 30 MB）。";
+            result.Note = "TypeScript コンパイラー（tsc）がまだありません。［⑧ 実行環境］で「TypeScript コンパイラー」を作成すると、このアプリ専用のフォルダーに npm で入れます（約 30 MB）。";
             return result;
         }
 

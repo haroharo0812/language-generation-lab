@@ -6,7 +6,7 @@ using LangGenLab.Core.Models;
 namespace LangGenLab.Tests;
 
 /// <summary>
-/// 本物のコンパイラー（Roslyn・fsc・javac・CPython・pwsh・tsc）で、すべてのレッスンを実際に生成・実行する。
+/// 本物のコンパイラー（Roslyn・fsc・javac・CPython・pwsh・tsc・go・rustc・ruby・php・Oracle の PL/SQL）で、すべてのレッスンを実際に生成・実行する。
 /// ツールがこの PC に無いものは飛ばす（TypeScript は tsc を導入済みのときだけ）。
 /// 環境変数 LANGGENLAB_DUMP にフォルダーを指定すると、生成物を書き出す（解説の見直し用）。
 /// </summary>
@@ -18,7 +18,7 @@ public class GenerationTests
     public static TheoryData<string> RealLessons()
     {
         var data = new TheoryData<string>();
-        foreach (var lesson in LessonCatalog.All.Where(l => l.LangCode is "csharp" or "vb" or "fsharp" or "java" or "python" or "powershell" or "typescript"))
+        foreach (var lesson in LessonCatalog.All.Where(l => l.LangCode is "csharp" or "vb" or "fsharp" or "java" or "python" or "powershell" or "typescript" or "go" or "rust" or "ruby" or "php" or "plsql"))
         {
             data.Add(lesson.Id);
         }
@@ -44,9 +44,9 @@ public class GenerationTests
         Assert.True(result.Success);
         Assert.NotEmpty(result.Artifacts);
         Assert.Contains(result.Artifacts, a => a.HasMapping);
-        if (lesson.LangCode is not ("fsharp" or "typescript"))
+        if (lesson.LangCode is not ("fsharp" or "typescript" or "rust" or "php"))
         {
-            // F# と TypeScript 7 はコンパイラーの構文木を外に出さないので、画面では本アプリの簡易構造で見せる
+            // F#・TypeScript 7・rustc の安定版・PHP はコンパイラーの構文木を外に出さないので、画面では本アプリの簡易構造で見せる
             Assert.NotNull(result.Tree);
         }
 

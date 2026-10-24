@@ -18,7 +18,7 @@ internal sealed class GenerationView : UserControl
     private readonly ComboBox _lessonBox = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 360, Font = UiTheme.BaseFont };
     private readonly Button _generate = UiTheme.PrimaryButton("生成する ▶", 130);
     private readonly Button _reset = UiTheme.SecondaryButton("元のコードに戻す", 130);
-    private readonly Button _installTs = UiTheme.SecondaryButton("TypeScript を導入", 140);
+    private readonly Button _createEnv = UiTheme.SecondaryButton("⑧ 実行環境を作成…", 150);
     private readonly CheckBox _optimize = new() { Text = "最適化あり", AutoSize = true, Margin = new Padding(8, 8, 0, 0) };
     private readonly CheckBox _run = new() { Text = "作ったプログラムを実行", AutoSize = true, Checked = true, Margin = new Padding(8, 8, 0, 0) };
     private readonly Label _status = new() { Dock = DockStyle.Top, Height = 22, ForeColor = UiTheme.Muted, Padding = new Padding(10, 3, 0, 0) };
@@ -107,8 +107,8 @@ internal sealed class GenerationView : UserControl
         bar.Controls.Add(_reset);
         bar.Controls.Add(_optimize);
         bar.Controls.Add(_run);
-        bar.Controls.Add(_installTs);
-        _installTs.Visible = false;
+        bar.Controls.Add(_createEnv);
+        _createEnv.Visible = false;
         _lessonBox.Margin = new Padding(0, 4, 8, 0);
         _generate.Margin = new Padding(0, 0, 6, 0);
         _reset.Margin = new Padding(0, 0, 6, 0);
@@ -207,7 +207,13 @@ internal sealed class GenerationView : UserControl
                 await ShowLessonAsync(_lesson);
             }
         };
-        _installTs.Click += async (_, _) => await InstallTypeScriptAsync();
+        _createEnv.Click += (_, _) =>
+        {
+            if (_language is not null)
+            {
+                EnvironmentRequested?.Invoke(this, _language.Code);
+            }
+        };
         _optimize.CheckedChanged += async (_, _) => await ShowCachedAsync();
 
         _editor.CaretLineChanged += (_, line) => HighlightLine(line);
@@ -295,7 +301,7 @@ internal sealed class GenerationView : UserControl
         }
 
         var tool = await ToolStatusAsync(language.Code);
-        _installTs.Visible = language.Code == "typescript" && tool is null;
+        _createEnv.Visible = tool is null;
         var color = UiTheme.VendorColor(language.Vendor);
         _pipeline.SetStages(language.Pipeline, color, stage => Badge(stage, tool is not null));
 
@@ -327,8 +333,9 @@ internal sealed class GenerationView : UserControl
         return stage.View switch
         {
             StageView.Source => "",
-            StageView.Tokens => hasTool && code is "csharp" or "vb" or "python" or "powershell" ? "本物＋定義" : "定義で再現",
-            StageView.Tree => hasTool && code is "csharp" or "vb" or "java" or "python" or "powershell" ? "本物" : "簡易構造",
+            StageView.Tokens => hasTool && code is "csharp" or "vb" or "python" or "powershell" or "go" or "ruby" or "php" ? "本物＋定義" : "定義で再現",
+            StageView.Tree => hasTool && code is "csharp" or "vb" or "java" or "python" or "powershell" or "go" or "ruby" ? "本物"
+                : hasTool && code == "plsql" ? "本物（PL/Scope）" : "簡易構造",
             StageView.Semantic => hasTool ? "本物（診断）" : "図解",
             _ => hasTool ? "本物" : "図解",
         };
@@ -368,15 +375,10 @@ internal sealed class GenerationView : UserControl
         var tool = await ToolStatusAsync(_language.Code);
         if (tool is null)
         {
-            _status.Text = _language.RealKind == RealGenerationKind.ConceptOnly
-                ? $"このPCには {_language.Name} の公式ツールが無いので、図解と本アプリの解析で学びます（［図解・公式のコマンド］を参照）。"
-                : $"{_language.RealToolLabel} が見つかりません。";
+            _status.Text = $"このPCには {_language.Name} の実行環境（{_language.RealToolLabel}）が無いので、図解と本アプリの解析で学びます。" +
+                           "［⑧ 実行環境を作成…］で作ると、本物を生成できます。";
             _generate.Enabled = false;
-            if (_language.RealKind == RealGenerationKind.ConceptOnly)
-            {
-                _right.SelectedTab = _conceptPage;
-            }
-
+            _right.SelectedTab = _conceptPage;
             return;
         }
 
@@ -717,7 +719,7 @@ internal sealed class GenerationView : UserControl
             _editor.Focus();
         }
 
-        if (_language?.RealKind == RealGenerationKind.ConceptOnly && stage.View is StageView.Generated or StageView.Run or StageView.Semantic)
+        if (_language is not null && _toolStatus.TryGetValue(_language.Code, out var tool) && tool is null && stage.View is StageView.Generated or StageView.Run or StageView.Semantic)
         {
             _right.SelectedTab = _conceptPage;
         }
@@ -731,42 +733,19 @@ internal sealed class GenerationView : UserControl
         : page == _generatedPage || page == _mapPage ? StageView.Generated
         : StageView.Source;
 
-    // ───────────── TypeScript の導入 ─────────────
+    // ───────────── 実行環境 ─────────────
 
-    private async Task InstallTypeScriptAsync()
+    /// <summary>この言語の実行環境を作りたい（［⑧ 実行環境］へ切り替えて、その言語の行に印を付ける）。</summary>
+    public event EventHandler<string>? EnvironmentRequested;
+
+    /// <summary>［⑧ 実行環境］で作成・最新化したので、覚えていたツールの有無を捨てて、表示を作り直す。</summary>
+    public async Task ToolsChangedAsync()
     {
-        var latest = _services.Definitions.GetVersions("typescript").FirstOrDefault(v => v.Channel == "安定版")?.Version ?? "latest";
-        var answer = MessageBox.Show(
-            $"npm で TypeScript {latest}（DB に取り込んだ最新の安定版）を、このアプリ専用のフォルダーに入れます。\n\n入れる場所: {_services.Tools.TypeScriptToolDirectory}\n大きさ: 約 30 MB（ほかのアプリや PATH は変えません）\n\nよろしいですか？",
-            "TypeScript を導入", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-        if (answer != DialogResult.Yes)
+        _toolStatus.Clear();
+        if (_language is not null)
         {
-            return;
-        }
-
-        _installTs.Enabled = false;
-        _status.Text = "TypeScript を導入しています（npm install。1 分ほどかかります）…";
-        UseWaitCursor = true;
-        try
-        {
-            var result = await _services.Generation.TypeScript.InstallAsync(latest, CancellationToken.None);
-            _toolStatus.Remove("typescript");
-            var tool = await ToolStatusAsync("typescript");
-            _status.Text = tool is null ? "導入できませんでした: " + result.Combined : $"TypeScript {tool.Value.Version} を導入しました。［生成する］で本物を生成できます。";
-            if (_language is not null)
-            {
-                await SetLanguageAsync(_language, _lesson?.Id);
-                await ShowCachedAsync();
-            }
-        }
-        catch (InvalidOperationException ex)
-        {
-            _status.Text = ex.Message;
-        }
-        finally
-        {
-            UseWaitCursor = false;
-            _installTs.Enabled = true;
+            await SetLanguageAsync(_language, _lesson?.Id);
+            await ShowCachedAsync();
         }
     }
 

@@ -408,8 +408,12 @@ public sealed class RoslynGenerator : ILanguageGenerator
         result.RunElapsedMs = run.ElapsedMs;
     }
 
-    /// <summary>このアプリが動いているのと同じ .NET ランタイムで動かすための runtimeconfig.json。</summary>
+    /// <summary>
+    /// このアプリが動いているのと同じ .NET ランタイムで動かすための runtimeconfig.json。
+    /// ［⑧ 実行環境］で新しい版（プレビューなど）の SDK だけを入れた場合も動くよう、より新しい版への繰り上げを許す。
+    /// </summary>
     internal static string RuntimeConfig() =>
         "{\n  \"runtimeOptions\": {\n    \"tfm\": \"net" + Environment.Version.Major + "." + Environment.Version.Minor + "\",\n" +
+        "    \"rollForward\": \"LatestMajor\",\n" +
         "    \"framework\": { \"name\": \"Microsoft.NETCore.App\", \"version\": \"" + Environment.Version.Major + "." + Environment.Version.Minor + ".0\" }\n  }\n}\n";
 }

@@ -34,12 +34,12 @@ public sealed class GenerationService
             ["typescript"] = new TypeScriptGenerator(tools),
             ["powershell"] = new PowerShellGenerator(tools),
             ["java"] = new JavaGenerator(tools),
-            ["plsql"] = new ExternalToolGenerator("plsql", tools),
+            ["plsql"] = new PlSqlGenerator(tools),
             ["python"] = new PythonGenerator(tools),
-            ["rust"] = new ExternalToolGenerator("rust", tools),
-            ["go"] = new ExternalToolGenerator("go", tools),
-            ["ruby"] = new ExternalToolGenerator("ruby", tools),
-            ["php"] = new ExternalToolGenerator("php", tools),
+            ["rust"] = new RustGenerator(tools),
+            ["go"] = new GoGenerator(tools),
+            ["ruby"] = new RubyGenerator(tools),
+            ["php"] = new PhpGenerator(tools),
         };
     }
 

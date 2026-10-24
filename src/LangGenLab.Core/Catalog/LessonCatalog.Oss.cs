@@ -201,10 +201,10 @@ public static partial class LessonCatalog
                 N("let x = 1 + 2", "x の型は i32 と推論される。1 + 2 は定数として畳み込まれる。"),
                 N("{x}", "書式文字列の中の {x} も、マクロの展開時に検査される（x が無ければコンパイルエラー）。"),
             ],
-            "このPCに rustc が無いため［生成物］は図解です。rustc --emit=mir,llvm-ir,asm main.rs で本物を出せます。",
+            "［生成物］の MIR で、println! が展開されて関数の呼び出しになっていること、LLVM IR で main がどの命令になったかを確かめる（実行環境が無ければ［⑧ 実行環境］で Rust を作成する。手で出すなら rustc --emit=mir,llvm-ir main.rs）。",
             RsRef + "book/ch01-02-hello-world.html",
             """
-            【図解（rustc が無いため）】
+            【図解（公式資料に沿った説明）。［⑧ 実行環境］で Rust を作成すると、本物の MIR と LLVM IR も見られます】
 
             ① 字句解析: fn・let は厳格なキーワード。println! は識別子 println と記号 ! の組（マクロ呼び出し）。
             ② マクロ展開: println!(…) は format_args! を使った、標準出力へ書く関数の呼び出しに展開される。
@@ -282,7 +282,7 @@ public static partial class LessonCatalog
                 N("1..=5 =>", "範囲のパターン。"),
                 N("_ =>", "_ で残りすべてを受ける。無いと E0004（網羅していない）になる。"),
             ],
-            "このPCに rustc が無いため図解。rustc --emit=mir で、for が loop と match に書き換わった基本ブロックを見られる。",
+            "［生成物］の MIR で、for が loop と match（Iterator::next の結果で分岐）に書き換わった基本ブロック（bb0・bb1…）を見る。",
             RsRef + "reference/expressions/loop-expr.html",
             """
             【図解】
@@ -322,7 +322,7 @@ public static partial class LessonCatalog
                 N("fn longest<'a>", "ライフタイムの注釈は借用チェッカーのための情報で、機械語には残らない。"),
                 N("map(square)", "関数をイテレーターの map に渡す。イテレーターの組み合わせは、最適化でループ 1 つにまとめられることが多い。"),
             ],
-            "図解。rustc -O でコンパイルすると、map と sum の組み合わせがループに展開される様子をアセンブリで確かめられる。",
+            "rustc -O でコンパイルすると、map と sum の組み合わせがループに展開される様子をアセンブリで確かめられる。",
             RsRef + "book/ch10-03-lifetime-syntax.html",
             """
             【図解】
@@ -377,7 +377,7 @@ public static partial class LessonCatalog
                 N("impl Area for Shape", "Shape に Area を実装する。"),
                 N("match self", "判別子を読んで分岐する。すべての場合を書かないとエラー。"),
             ],
-            "図解。トレイトのメソッドを s.area() のように具体的な型で呼ぶと、静的に呼び先が決まる（動的なディスパッチにしたいときは dyn Area を使う）。",
+            "トレイトのメソッドを s.area() のように具体的な型で呼ぶと、静的に呼び先が決まる（動的なディスパッチにしたいときは dyn Area を使う）。",
             RsRef + "book/ch10-02-traits.html",
             """
             【図解】
@@ -420,7 +420,7 @@ public static partial class LessonCatalog
                 N("Ok(n * 2)", "成功の値を Ok で包んで返す。"),
                 N("if let Err(e)", "Err の場合だけ取り出す書き方。"),
             ],
-            "図解。? はマクロではなく言語の演算子で、HIR の段階で match と return に書き換えられる。",
+            "? はマクロではなく言語の演算子で、HIR の段階で match と return に書き換えられる。",
             RsRef + "reference/expressions/operator-expr.html#the-question-mark-operator",
             """
             【図解】
@@ -459,10 +459,10 @@ public static partial class LessonCatalog
                 N("fmt.Println", "パッケージ名.関数名 で呼ぶ。大文字で始まる名前だけが外から使える（公開）。"),
                 N("1+2", "1+2 は定数式なので、コンパイル時に 3 になる。"),
             ],
-            "このPCに go が無いため図解。go build -gcflags=-S main.go で本物のアセンブリを出せる。",
+            "［生成物］のアセンブリで fmt.Println の CALL を、［最適化の判断（-m）］で文字列が escapes to heap（ヒープに置かれる）になる理由を確かめる（実行環境が無ければ［⑧ 実行環境］で Go を作成する）。",
             GoRef,
             """
-            【図解（go が無いため）】
+            【図解（公式資料に沿った説明）。［⑧ 実行環境］で Go を作成すると、本物のアセンブリも見られます】
 
             ① 字句解析: 行末が識別子・リテラル・) などで終わると、自動でセミコロンが入る（仕様の Semicolons）。
                だから func main() の { を次の行に書けない。
@@ -502,7 +502,7 @@ public static partial class LessonCatalog
                 N("float64(count)", "int から float64 への明示の変換。"),
                 N("var zero int", "ゼロ値の 0 で初期化される。"),
             ],
-            "図解。go build -gcflags=-m main.go で、値がスタックに置かれるかヒープに逃げるか（エスケープ解析の判断）を表示できる。",
+            "go build -gcflags=-m main.go で、値がスタックに置かれるかヒープに逃げるか（エスケープ解析の判断）を表示できる。",
             GoRef + "#Constants",
             """
             【図解】
@@ -548,7 +548,7 @@ public static partial class LessonCatalog
                 N("switch {", "条件を書かない switch は switch true と同じで、if-else の並びの代わりになる。"),
                 N("for i := range 3", "0, 1, 2 を順に取る。"),
             ],
-            "図解。switch は、case が多いときはコンパイラーが二分探索や飛び先の表を使う形にすることがある。",
+            "switch は、case が多いときはコンパイラーが二分探索や飛び先の表を使う形にすることがある。",
             GoRef + "#For_statements",
             """
             【図解】
@@ -595,7 +595,7 @@ public static partial class LessonCatalog
                 N("defer fmt.Println", "defer は関数の終わりに実行される。"),
                 N("_, err :=", "_ は受け取った値を捨てる。"),
             ],
-            "図解。defer は、多くの場合コンパイラーが関数の出口に直接呼び出しを埋め込む（open-coded defer）。",
+            "defer は、多くの場合コンパイラーが関数の出口に直接呼び出しを埋め込む（open-coded defer）。",
             GoRef + "#Defer_statements",
             """
             【図解】
@@ -644,7 +644,7 @@ public static partial class LessonCatalog
                 N("[]Shape{", "Circle と Rect をインターフェースの値として 1 つのスライスに入れる。"),
                 N("s.Area()", "インターフェース経由の呼び出しは、型ごとのメソッドの表（itab）を引いて呼ぶ（動的ディスパッチ）。"),
             ],
-            "図解。%T で、インターフェースの中の本当の型（main.Circle など）を表示できる。",
+            "%T で、インターフェースの中の本当の型（main.Circle など）を表示できる。",
             GoRef + "#Interface_types",
             """
             【図解】
@@ -693,7 +693,7 @@ public static partial class LessonCatalog
                 N("close(results)", "全員の送信が終わったら閉じる。閉じると for range が終わる。"),
                 N("for v := range results", "チャネルが閉じられるまで受け取り続ける。"),
             ],
-            "図解。ゴルーチンは OS のスレッドより軽く、Go のランタイムのスケジューラが少数のスレッドに割り当てて動かす。",
+            "ゴルーチンは OS のスレッドより軽く、Go のランタイムのスケジューラが少数のスレッドに割り当てて動かす。",
             GoRef + "#Go_statements",
             """
             【図解】
@@ -724,10 +724,10 @@ public static partial class LessonCatalog
                 N("puts \"こんにちは", "puts は Kernel のメソッド。self（トップレベルのオブジェクト）に対する呼び出しになる。"),
                 N("#{1 + 2}", "埋め込みの式。1 + 2 は + メソッドの呼び出し（YARV では専用の命令 opt_plus になる）。"),
             ],
-            "このPCに ruby が無いため図解。ruby --dump=insns main.rb で本物の YARV 命令列を出せる。",
+            "［生成物］の YARV 命令列で、puts が putself と opt_send_without_block（メソッド呼び出し）になることを確かめる（実行環境が無ければ［⑧ 実行環境］で Ruby を作成する）。",
             RbRef + "syntax/literals_rdoc.html",
             """
-            【図解（ruby が無いため）】
+            【図解（公式資料に沿った説明）。［⑧ 実行環境］で Ruby を作成すると、本物の YARV 命令列も見られます】
 
             ① 構文解析（Ruby 3.4 から既定は Prism）: puts "…" は、引数 1 つのメソッド呼び出しの木になる。
             ② コンパイル: YARV の命令列（ISeq）になる。puts "こんにちは、Ruby" は、おおよそ
@@ -758,7 +758,7 @@ public static partial class LessonCatalog
                 N("price * count", "Float#* の呼び出し。Integer の count は Float に合わせて計算される。"),
                 N("count.class", "どの値もオブジェクトなので、メソッドを呼べる。"),
             ],
-            "図解。ruby --dump=insns で、局所変数の表（local table）と getlocal / setlocal を確かめられる。",
+            "ruby --dump=insns で、局所変数の表（local table）と getlocal / setlocal を確かめられる。",
             RbRef + "syntax/assignment_rdoc.html",
             """
             【図解】
@@ -796,7 +796,7 @@ public static partial class LessonCatalog
                 N("case sum", "case も値を返す式。"),
                 N("when 1..5", "1..5 === sum の呼び出しになる。"),
             ],
-            "図解。ブロックは別の命令列としてコンパイルされ、外側の変数には「1 段外の局所変数」として触る。",
+            "ブロックは別の命令列としてコンパイルされ、外側の変数には「1 段外の局所変数」として触る。",
             RbRef + "syntax/control_expressions_rdoc.html",
             """
             【図解】
@@ -831,7 +831,7 @@ public static partial class LessonCatalog
                 N("->(n)", "ラムダは Proc のオブジェクト。"),
                 N("map { |n| square(n) }", "{ } のブロックを map に渡す。"),
             ],
-            "図解。メソッドの本体は別の命令列になり、定義の文を実行したときにクラス（ここでは Object）に登録される。",
+            "メソッドの本体は別の命令列になり、定義の文を実行したときにクラス（ここでは Object）に登録される。",
             RbRef + "syntax/methods_rdoc.html",
             """
             【図解】
@@ -874,7 +874,7 @@ public static partial class LessonCatalog
                 N("raise ArgumentError", "例外を発生させる。unless は「でなければ」。"),
                 N("def to_s =", "エンドレスメソッド。end が要らない。"),
             ],
-            "図解。class 文の本体も命令列として実行され、その中で attr_reader や def が順に実行されてメソッドが登録される。",
+            "class 文の本体も命令列として実行され、その中で attr_reader や def が順に実行されてメソッドが登録される。",
             RbRef + "syntax/modules_and_classes_rdoc.html",
             """
             【図解】
@@ -910,7 +910,7 @@ public static partial class LessonCatalog
                 N("yield i", "呼び出し側から渡されたブロックに i を渡して実行する（invokeblock 命令）。"),
                 N("map(&:double)", "記号 :double を to_proc でブロックに変えて渡す。"),
             ],
-            "図解。メソッドの探索は実行時に行われるので、後から足したメソッドもすぐに使える（代わりに、メソッドの探索結果のキャッシュは無効化される）。",
+            "メソッドの探索は実行時に行われるので、後から足したメソッドもすぐに使える（代わりに、メソッドの探索結果のキャッシュは無効化される）。",
             RbRef + "syntax/calling_methods_rdoc.html",
             """
             【図解】
@@ -943,10 +943,10 @@ public static partial class LessonCatalog
                 N("echo \"こんにちは", "ECHO 命令になる。"),
                 N("(1 + 2)", "\"1 + 2 = \" . (1 + 2) . \"\\n\" は、すべて定数なのでコンパイル時に 1 つの文字列にまとめられる。"),
             ],
-            "このPCに php が無いため図解。php -d opcache.enable_cli=1 -d opcache.opt_debug_level=0x10000 main.php で、本物の opcode を出せる。",
+            "［生成物］の opcode で、echo が ECHO 命令に、文字列の連結が CONCAT（またはコンパイル時の連結）になることを確かめる（実行環境が無ければ［⑧ 実行環境］で PHP を作成する）。",
             PhpRef + "language.basic-syntax.phptags.php",
             """
-            【図解（php が無いため）】
+            【図解（公式資料に沿った説明）。［⑧ 実行環境］で PHP を作成すると、本物の opcode も見られます】
 
             ① 字句解析: <?php が T_OPEN_TAG、echo が T_ECHO、"…" が T_CONSTANT_ENCAPSED_STRING などに分かれる（token_get_all() で同じ結果が見られる）。
             ② 構文解析: AST（抽象構文木）になる（PHP 7 から）。
@@ -982,7 +982,7 @@ public static partial class LessonCatalog
                 N("\"{$name}", "\" \" の中の変数の展開は、連結（ROPE_INIT・ROPE_ADD など）の命令になる。"),
                 N("var_dump", "値と型を表示する関数（int(3)・float(361.5) など）。"),
             ],
-            "図解。opcode では、$count などの変数は CV0($count) のような番号付きの「コンパイル済み変数」として扱われる。",
+            "opcode では、$count などの変数は CV0($count) のような番号付きの「コンパイル済み変数」として扱われる。",
             PhpRef + "language.variables.basics.php",
             """
             【図解】
@@ -1021,7 +1021,7 @@ public static partial class LessonCatalog
                 N("continue;", "continue は $i++ の場所へ飛ぶ JMP になる。"),
                 N("match (true)", "match(true) は、各条件を順に === true と比べる書き方。"),
             ],
-            "図解。opcode では、ループは JMP（無条件ジャンプ）と JMPZ / JMPNZ（条件付きジャンプ）で表される。",
+            "opcode では、ループは JMP（無条件ジャンプ）と JMPZ / JMPNZ（条件付きジャンプ）で表される。",
             PhpRef + "control-structures.match.php",
             """
             【図解】
@@ -1060,7 +1060,7 @@ public static partial class LessonCatalog
                 N("fn(int $n)", "アロー関数はクロージャのオブジェクト（Closure）になる。"),
                 N("greet(name: \"PHP\")", "名前付き引数の呼び出し。"),
             ],
-            "図解。ユーザー定義の関数の呼び出しは、INIT_FCALL（呼び出しの準備）・SEND_VAL（引数を渡す）・DO_UCALL（呼び出し）の命令になる。",
+            "ユーザー定義の関数の呼び出しは、INIT_FCALL（呼び出しの準備）・SEND_VAL（引数を渡す）・DO_UCALL（呼び出し）の命令になる。",
             PhpRef + "functions.arguments.php",
             """
             【図解】
@@ -1109,7 +1109,7 @@ public static partial class LessonCatalog
                 N("enum Size", "列挙型。case ごとにオブジェクトが 1 つだけ作られる。"),
                 N("Size::Large->value", "Backed Enum の値（'L'）。"),
             ],
-            "図解。クラスのメソッドも、それぞれ別の op_array にコンパイルされる。",
+            "クラスのメソッドも、それぞれ別の op_array にコンパイルされる。",
             PhpRef + "language.enumerations.php",
             """
             【図解】
@@ -1152,7 +1152,7 @@ public static partial class LessonCatalog
                 N("yield $i", "GENERATOR_CREATE で始まり、YIELD で値を返して一時停止する。"),
                 N("foreach ($prices", "FE_RESET_R・FE_FETCH_R の命令で 1 つずつ取り出す。"),
             ],
-            "図解。PHP の配列（内部では HashTable）は、キーの順番を保つハッシュ表。添字だけのリストは、より小さい「packed array」の形で持たれる。",
+            "PHP の配列（内部では HashTable）は、キーの順番を保つハッシュ表。添字だけのリストは、より小さい「packed array」の形で持たれる。",
             PhpRef + "language.types.array.php",
             """
             【図解】

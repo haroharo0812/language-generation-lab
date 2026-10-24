@@ -7,14 +7,14 @@ using TreeNode = System.Windows.Forms.TreeNode;
 namespace LangGenLab.App;
 
 /// <summary>
-/// メイン画面。上端に「いまの定義の状態」の帯（いつ公式から取得し、いつ反映したか）、左に言語の一覧、中央に 7 つのタブ。
+/// メイン画面。上端に「いまの定義の状態」の帯（いつ公式から取得し、いつ反映したか）、左に言語の一覧、中央に 8 つのタブ。
 /// </summary>
 internal sealed class MainForm : Form
 {
     private readonly AppServices _services;
     private readonly Label _definitionText = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = UiTheme.BaseFont, Padding = new Padding(10, 0, 0, 0) };
     private readonly Button _updateButton = UiTheme.PrimaryButton("⑥ 定義を更新する（公式から取得）", 250);
-    private readonly Button _toolsButton = UiTheme.SecondaryButton("このPCのツール", 120);
+    private readonly Button _toolsButton = UiTheme.SecondaryButton("⑧ 実行環境", 110);
     private readonly TreeView _languages = new() { Dock = DockStyle.Fill, Font = UiTheme.BaseFont, HideSelection = false, FullRowSelect = true, ItemHeight = 26, ShowLines = false };
     private readonly Label _languageInfo = new() { Dock = DockStyle.Bottom, Height = 132, Padding = new Padding(8, 6, 6, 6), Font = UiTheme.SmallFont, ForeColor = UiTheme.Muted, BackColor = UiTheme.Canvas };
     private readonly TabControl _tabs = new() { Dock = DockStyle.Fill, Font = UiTheme.BaseFont, Padding = new Point(14, 5) };
@@ -40,6 +40,7 @@ internal sealed class MainForm : Form
         Versions = new VersionsView(services);
         DefinitionUpdate = new UpdateView(services);
         History = new ChangeHistoryView(services);
+        Environments = new EnvironmentView(services);
 
         BuildLayout();
         _statusText.Text = startupMessage.Length > 0 ? startupMessage : "準備ができました。左の言語を選び、③ 生成の過程 でレッスンを開いてください。";
@@ -62,7 +63,17 @@ internal sealed class MainForm : Form
         };
         _tabs.SelectedIndexChanged += async (_, _) => await LoadTabAsync();
         _updateButton.Click += (_, _) => _tabs.SelectedTab = _tabs.TabPages[5];
-        _toolsButton.Click += async (_, _) => await ShowToolsAsync();
+        _toolsButton.Click += (_, _) => _tabs.SelectedTab = _tabs.TabPages[7];
+        Generation.EnvironmentRequested += async (_, langCode) =>
+        {
+            _tabs.SelectedTab = _tabs.TabPages[7];
+            await Environments.FocusLanguageAsync(langCode);
+        };
+        Environments.EnvironmentsChanged += async (_, _) =>
+        {
+            await LoadToolBadgesAsync();
+            await Generation.ToolsChangedAsync();
+        };
         services.DefinitionsChanged += (_, _) => RefreshDefinitionBar();
         DefinitionUpdate.Fetched += (_, _) => RefreshDefinitionBar();
         Shown += async (_, _) =>
@@ -80,6 +91,7 @@ internal sealed class MainForm : Form
     public VersionsView Versions { get; }
     public UpdateView DefinitionUpdate { get; }
     public ChangeHistoryView History { get; }
+    public EnvironmentView Environments { get; }
     public TabControl Tabs => _tabs;
 
     private void BuildLayout()
@@ -105,6 +117,7 @@ internal sealed class MainForm : Form
         AddTab("⑤ 版の歴史", Versions);
         AddTab("⑥ 定義の更新", DefinitionUpdate);
         AddTab("⑦ 更新履歴", History);
+        AddTab("⑧ 実行環境", Environments);
 
         var status = new StatusStrip();
         status.Items.Add(_statusText);
@@ -206,6 +219,9 @@ internal sealed class MainForm : Form
             case 6:
                 History.LoadState();
                 break;
+            case 7:
+                await Environments.LoadStateAsync();
+                break;
         }
     }
 
@@ -234,28 +250,6 @@ internal sealed class MainForm : Form
 
         _definitionText.Text = text;
         _definitionText.ForeColor = s.PendingDiffCount > 0 || s.LastRunFailCount > 0 || (days > 30 && s.LastFetchedAt is not null) ? UiTheme.Caution : Color.FromArgb(30, 40, 60);
-    }
-
-    private async Task ShowToolsAsync()
-    {
-        var names = new[] { "dotnet", "fsc", "javac", "javap", "java", "python", "pwsh", "node", "npm", "tsc", "go", "rustc", "ruby", "php" };
-        var lines = new List<string> { "このPCで見つかった公式ツール（本物の生成に使います。見つからない言語は図解で学びます）", "" };
-        UseWaitCursor = true;
-        foreach (var name in names)
-        {
-            var info = await _services.Tools.GetAsync(name);
-            lines.Add(info.Found ? $"● {name,-7} {info.Version,-18} {info.Path}" : $"○ {name,-7} {info.Note}");
-        }
-
-        UseWaitCursor = false;
-        lines.Add("");
-        lines.Add("C# と Visual Basic のコンパイラー（Roslyn " + Core.Generation.RoslynGenerator.CompilerVersion + "）はアプリに同梱しています。");
-        lines.Add("作業フォルダー: " + _services.Tools.DataDirectory);
-        using var dialog = new Form { Text = "このPCのツール", Size = new Size(860, 480), StartPosition = FormStartPosition.CenterParent, Font = UiTheme.BaseFont, MinimizeBox = false, MaximizeBox = false };
-        var text = UiTheme.ReadOnlyText(code: true);
-        text.Text = string.Join(Environment.NewLine, lines);
-        dialog.Controls.Add(text);
-        dialog.ShowDialog(this);
     }
 
     public void SetStatus(string text) => _statusText.Text = text;

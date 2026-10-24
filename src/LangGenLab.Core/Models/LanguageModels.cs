@@ -27,11 +27,8 @@ public enum RealGenerationKind
     /// <summary>アプリに同梱した公式コンパイラーで生成する（追加の導入は不要）。</summary>
     BuiltIn,
 
-    /// <summary>PC に入っている公式ツールを呼んで生成する。</summary>
+    /// <summary>公式ツール（PC に入っているもの、または［⑧ 実行環境］でこのアプリ専用に作ったもの）を呼んで生成する。無ければ図解で学ぶ。</summary>
     ExternalTool,
-
-    /// <summary>公式ツールが無いので、図解と簡易解析だけで学ぶ。</summary>
-    ConceptOnly,
 }
 
 /// <summary>字句（トークン）を読み分けるための書き方の約束。言語ごとに 1 つ。</summary>

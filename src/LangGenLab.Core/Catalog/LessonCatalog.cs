@@ -10,7 +10,7 @@ namespace LangGenLab.Core.Catalog;
 public static partial class LessonCatalog
 {
     /// <summary>レッスンの内容を変えたら上げる（DB のレッスンを入れ替える合図）。</summary>
-    public const string Version = "2026-10-24.1";
+    public const string Version = "2026-10-24.3";
 
     public static IReadOnlyList<Lesson> All { get; } = Build();
 

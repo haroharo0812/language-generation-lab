@@ -57,25 +57,34 @@ internal sealed partial class ScreenTour
         await Shot("15_Java_構文木", () => Right(1, 11));
 
         await Lesson("plsql", "plsql-06-special");
-        await Shot("16_PLSQL_図解", () => Right(6, 6));
-        await Shot("17_PLSQL_簡易構造", () => Right(1, 6));
+        if (Core.Environments.RuntimeManifest.Load(Path.Combine(Core.Generation.ToolLocator.DefaultDataDirectory, "tools"), "oracle") is not null)
+        {
+            await Shot("16_PLSQL_PLScope_対応図", () => Right(4, 12));
+            await Shot("17_PLSQL_PLScope_入れ子", () => Right(1, 12));
+        }
+        else
+        {
+            // Oracle の実行環境が無い PC では、図解と本アプリの簡易構造を撮る
+            await Shot("16_PLSQL_図解", () => Right(6, 6));
+            await Shot("17_PLSQL_簡易構造", () => Right(1, 6));
+        }
 
         await Lesson("python", "python-04-func");
         await Shot("18_Python_クロージャ_バイトコード", () => Right(4, 8));
         await Shot("19_Python_シンボル表", () => Right(2, 8));
 
         await Lesson("rust", "rust-02-vars");
-        await Shot("20_Rust_図解", () => Right(6, 7));
-        await Shot("21_Rust_字句", () => Right(0, 7));
+        await Shot("20_Rust_LLVM_IR_対応図", () => Right(4, 4));
+        await Shot("21_Rust_MIR", () => Right(3, 4));
 
         await Lesson("go", "go-06-special");
-        await Shot("22_Go_簡易構造", () => Right(1, 13));
+        await Shot("22_Go_アセンブリ_対応図", () => Right(4, 13));
 
         await Lesson("ruby", "ruby-05-types");
-        await Shot("23_Ruby_字句", () => Right(0, 9));
+        await Shot("23_Ruby_YARV_対応図", () => Right(4, 9));
 
         await Lesson("php", "php-05-types");
-        await Shot("24_PHP_図解", () => Right(6, 1));
+        await Shot("24_PHP_opcode_対応図", () => Right(4, 6));
 
         await Shot("25_言語の比較", async () =>
         {
@@ -103,6 +112,28 @@ internal sealed partial class ScreenTour
             await Settle(800);
         });
         await Shot("30_更新履歴", async () => await Tab(6, "csharp"));
+        await Shot("31_実行環境_一覧", async () => await Tab(7, "csharp"));
+        await Shot("32_実行環境_最新版を確認", async () =>
+        {
+            // 画面の［STEP 1］を本当に押して、各実行環境の公式の配布元に最新版を問い合わせる（終わるまで待つ）。
+            // タブを開いたときの読み込みが終わってボタンが押せるようになるのを待ってから押す
+            var button = _form.Environments.CheckButton;
+            var limit = DateTime.Now.AddMinutes(3);
+            while (!button.Enabled && DateTime.Now < limit)
+            {
+                await Settle(500);
+            }
+
+            button.PerformClick();
+            await Settle(1500);
+            limit = DateTime.Now.AddMinutes(3);
+            while (!button.Enabled && DateTime.Now < limit)
+            {
+                await Settle(500);
+            }
+
+            await Settle(800);
+        });
 
         _form.Close();
     }

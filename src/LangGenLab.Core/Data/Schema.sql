@@ -190,3 +190,26 @@ CREATE INDEX IX_t_diff_run ON dbo.t_diff (run_id);
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_m_spec_item_source')
 CREATE INDEX IX_m_spec_item_source ON dbo.m_spec_item (source_code);
+
+-- 実行環境（.NET SDK・JDK・Python など）の作成・最新化の記録
+IF OBJECT_ID(N'dbo.t_environment_history', N'U') IS NULL
+CREATE TABLE dbo.t_environment_history (
+    history_id    BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    started_at    DATETIME2(0)   NOT NULL,
+    finished_at   DATETIME2(0)   NULL,
+    runtime_key   VARCHAR(20)    NOT NULL,
+    runtime_title NVARCHAR(100)  NOT NULL,
+    action        NVARCHAR(10)   NOT NULL,   -- 作成・最新化・確認
+    old_version   NVARCHAR(100)  NOT NULL,
+    new_version   NVARCHAR(100)  NOT NULL,
+    is_preview    BIT            NOT NULL,
+    result        NVARCHAR(10)   NOT NULL,   -- 成功・失敗・中止
+    download_url  NVARCHAR(500)  NOT NULL,
+    hash_text     NVARCHAR(200)  NOT NULL,
+    install_dir   NVARCHAR(400)  NOT NULL,
+    message       NVARCHAR(MAX)  NOT NULL,
+    run_by        NVARCHAR(100)  NOT NULL
+);
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_t_environment_history_started')
+CREATE INDEX IX_t_environment_history_started ON dbo.t_environment_history (started_at DESC);

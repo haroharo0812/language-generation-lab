@@ -22,6 +22,8 @@ internal sealed class AppServices
         Catalog = new CatalogRepository(db);
         Tools = new ToolLocator();
         Generation = new GenerationService(Tools, Catalog);
+        EnvironmentHistory = new EnvironmentRepository(db);
+        Environments = new Core.Environments.EnvironmentManager(Tools, EnvironmentHistory);
     }
 
     public SqlDatabase Db { get; }
@@ -29,6 +31,13 @@ internal sealed class AppServices
     public CatalogRepository Catalog { get; }
     public ToolLocator Tools { get; }
     public GenerationService Generation { get; }
+    public EnvironmentRepository EnvironmentHistory { get; }
+    public Core.Environments.EnvironmentManager Environments { get; }
+
+    /// <summary>実行環境を作成・最新化した。生成の画面はこれを受けてツールを探し直す。</summary>
+    public event EventHandler? EnvironmentsChanged;
+
+    public void NotifyEnvironmentsChanged() => EnvironmentsChanged?.Invoke(this, EventArgs.Empty);
 
     /// <summary>定義が更新された（反映した）ことを知らせる。開いている画面はこれを受けて表示を作り直す。</summary>
     public event EventHandler? DefinitionsChanged;

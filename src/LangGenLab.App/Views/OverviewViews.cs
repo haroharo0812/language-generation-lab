@@ -320,7 +320,7 @@ internal sealed class CompareView : UserControl
             var artifact = result?.Artifacts.FirstOrDefault();
             _generated.SetArtifact(artifact);
             _note.Text = result is null
-                ? (language.RealKind == RealGenerationKind.ConceptOnly ? "このPCでは図解のみ（［③ 生成の過程］の「図解・公式のコマンド」を参照）。" : "まだ生成していません。上の［両方を生成して比べる］を押してください。")
+                ? "まだ生成していません。上の［両方を生成して比べる］を押してください（このPCに実行環境が無い言語は、［⑧ 実行環境］で作成できます）。"
                 : result.IsReal ? $"{artifact?.Title}（{result.ToolName} {result.ToolVersion}）: {artifact?.Lines.Count ?? 0} 行" : result.Note;
         }
     }

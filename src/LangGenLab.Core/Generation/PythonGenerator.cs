@@ -146,7 +146,7 @@ public sealed class PythonGenerator : ILanguageGenerator
         }
     }
 
-    private static TreeNode ToTree(JsonElement element)
+    internal static TreeNode ToTree(JsonElement element)
     {
         var start = element.GetProperty("s").GetInt32();
         var end = element.GetProperty("e").GetInt32();
