@@ -1,0 +1,2910 @@
+{
+ "system": "コード生成ラボ (language-generation-lab)",
+ "doc": "システム仕様書",
+ "subtitle": "C# .NET 10 WinForms + SQL Server 2022 Express。12 言語の定義を公式 26 か所から取得・差分・反映し、本物のコンパイラー出力を対応図で示す学習アプリ",
+ "out": "../システム仕様書.pdf",
+ "cover": [
+  [
+   "版数",
+   "第 1.0 版"
+  ],
+  [
+   "発行日",
+   "2026-10-25"
+  ],
+  [
+   "対象",
+   "コード生成ラボ LangGenLab.exe 1.0.0"
+  ],
+  [
+   "動作環境",
+   "Windows 11 / .NET 10 / SQL Server 2022 Express (.\\SQLEXPRESS)"
+  ]
+ ],
+ "history": [
+  [
+   "第 1.0 版",
+   "2026-10-25",
+   "初版"
+  ]
+ ],
+ "chapters": [
+  {
+   "title": "システム概要",
+   "sections": [
+    {
+     "title": "目的と対象",
+     "blocks": [
+      {
+       "items": [
+        [
+         "目的",
+         "開発言語の構造(字句・構文・意味)から、コンパイラーが何を生成し、どう実行されるかまでを、本物の生成物とコードの行の対応で学べるようにする。言語仕様の定義は公式から取得して DB に格納し、差分と更新履歴を残す"
+        ],
+        [
+         "対象業務",
+         "プログラミング言語の学習(個人学習・教材)"
+        ],
+        [
+         "利用者",
+         "開発者・学習者。利用者の認証・権限の区別は無い(Windows のログオンユーザー名を履歴の実行者として記録する)"
+        ],
+        [
+         "範囲",
+         "12 言語の全体図・構造・72 レッスンの生成と対応図・2 言語比較・版の歴史、定義の手動更新(取得・差分・反映・履歴)、実行環境 11 種の状態確認と作成・最新化、CLI"
+        ],
+        [
+         "対象外",
+         "利用者が任意のプロジェクトをビルドする機能、自動(定期)の定義更新、PC 全体への実行環境のインストール(PATH・レジストリの変更)、複数利用者での共有"
+        ],
+        [
+         "前提",
+         "SQL Server Express (.\\SQLEXPRESS) が Windows 認証で使えること。本物の生成には各言語の実行環境が必要(C#・VB は同梱)。PL/SQL は Docker Desktop と Oracle AI Database Free コンテナー"
+        ]
+       ],
+       "head": "項目"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "システム構成",
+   "sections": [
+    {
+     "title": "構成図",
+     "blocks": [
+      {
+       "diagram": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 760 400\" font-family=\"Yu Gothic UI, Meiryo, sans-serif\" font-size=\"12\">\n<rect x=\"10\" y=\"10\" width=\"740\" height=\"380\" fill=\"#f7f9fb\" stroke=\"#9aa5b1\"/>\n<text x=\"20\" y=\"30\" font-weight=\"bold\" fill=\"#334e68\">利用者の PC (Windows 11)</text>\n<rect x=\"30\" y=\"45\" width=\"330\" height=\"200\" rx=\"6\" fill=\"#e6edf7\" stroke=\"#486581\"/>\n<text x=\"45\" y=\"65\" font-weight=\"bold\">LangGenLab.exe (WinForms .NET 10)</text>\n<text x=\"45\" y=\"85\">画面 8 タブ・図 (GDI+ 自前描画)</text>\n<text x=\"45\" y=\"103\">LangGenLab.Core</text>\n<text x=\"55\" y=\"121\">・カタログ (言語 12・レッスン 72・取得元 26)</text>\n<text x=\"55\" y=\"139\">・取得/パーサー/差分/反映 (UpdateService)</text>\n<text x=\"55\" y=\"157\">・生成 (Roslyn 同梱・外部ツール起動)</text>\n<text x=\"55\" y=\"175\">・実行環境 (EnvironmentManager 11 種)</text>\n<text x=\"55\" y=\"193\">・DB アクセス (Microsoft.Data.SqlClient)</text>\n<text x=\"55\" y=\"211\">・字句解析/簡易構造 (GenericLexer)</text>\n<rect x=\"420\" y=\"45\" width=\"300\" height=\"70\" rx=\"6\" fill=\"#e3f2ea\" stroke=\"#2f7d5b\"/>\n<text x=\"435\" y=\"68\" font-weight=\"bold\">SQL Server 2022 Express</text>\n<text x=\"435\" y=\"88\">.\\SQLEXPRESS / DB LangGenLabDb</text>\n<text x=\"435\" y=\"105\">m_ 定義 8 表・t_ 記録 6 表</text>\n<rect x=\"420\" y=\"135\" width=\"300\" height=\"110\" rx=\"6\" fill=\"#fdf3e1\" stroke=\"#b7791f\"/>\n<text x=\"435\" y=\"158\" font-weight=\"bold\">%LOCALAPPDATA%\\LangGenLab</text>\n<text x=\"435\" y=\"178\">work\\&lt;言語&gt; 生成の作業フォルダー</text>\n<text x=\"435\" y=\"196\">tools\\&lt;key&gt;\\&lt;版&gt; + current.json</text>\n<text x=\"435\" y=\"214\">(Ruby は Programs\\LangGenLab-runtimes)</text>\n<text x=\"435\" y=\"232\">javac・python・tsc・go・rustc・ruby・php…</text>\n<rect x=\"420\" y=\"260\" width=\"300\" height=\"50\" rx=\"6\" fill=\"#eee\" stroke=\"#7b8794\"/>\n<text x=\"435\" y=\"282\" font-weight=\"bold\">Docker Desktop</text>\n<text x=\"435\" y=\"300\">Oracle AI Database Free (PL/SQL)</text>\n<rect x=\"30\" y=\"300\" width=\"330\" height=\"75\" rx=\"6\" fill=\"#fff\" stroke=\"#7b8794\" stroke-dasharray=\"4 3\"/>\n<text x=\"45\" y=\"322\" font-weight=\"bold\">インターネット (公式サイト)</text>\n<text x=\"45\" y=\"342\">定義の取得元 26 か所 (HTTPS GET)</text>\n<text x=\"45\" y=\"360\">実行環境の配布元 11 種 (版の確認・DL)</text>\n<line x1=\"360\" y1=\"80\" x2=\"420\" y2=\"80\" stroke=\"#486581\" stroke-width=\"2\"/>\n<line x1=\"360\" y1=\"190\" x2=\"420\" y2=\"190\" stroke=\"#486581\" stroke-width=\"2\"/>\n<line x1=\"390\" y1=\"190\" x2=\"390\" y2=\"285\" stroke=\"#486581\" stroke-width=\"2\"/><line x1=\"390\" y1=\"285\" x2=\"420\" y2=\"285\" stroke=\"#486581\" stroke-width=\"2\"/>\n<line x1=\"195\" y1=\"245\" x2=\"195\" y2=\"300\" stroke=\"#486581\" stroke-width=\"2\" stroke-dasharray=\"5 3\"/>\n<text x=\"370\" y=\"74\" font-size=\"10\">SQL</text><text x=\"364\" y=\"184\" font-size=\"10\">プロセス</text><text x=\"200\" y=\"278\" font-size=\"10\">HTTPS</text>\n</svg>",
+       "cap": "システム構成",
+       "desc": "単一の Windows アプリが SQL Server・ローカルのツールフォルダー・Docker のコンテナーを使い、定義の取得と実行環境の取得のときだけ公式サイトへ HTTPS で接続する。"
+      }
+     ]
+    },
+    {
+     "title": "技術スタック",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "区分",
+         "内容",
+         "版"
+        ],
+        "rows": [
+         [
+          "言語・FW",
+          "C# (LangVersion latest)・.NET WinForms (net10.0-windows)",
+          ".NET 10"
+         ],
+         [
+          "DB",
+          "SQL Server Express / Microsoft.Data.SqlClient",
+          "2022 / 7.1.1"
+         ],
+         [
+          "コンパイラー (同梱)",
+          "Microsoft.CodeAnalysis.CSharp・VisualBasic (Roslyn)",
+          "5.9.0"
+         ],
+         [
+          "暗号 (脆弱性回避で直接指定)",
+          "System.Security.Cryptography.Pkcs",
+          "10.0.13"
+         ],
+         [
+          "テスト",
+          "xUnit・xunit.runner.visualstudio・Microsoft.NET.Test.Sdk",
+          "2.9.3・3.1.4・17.14.1"
+         ],
+         [
+          "外部ツール (実測時)",
+          ".NET SDK 10.0.402・JDK 27.0.1.0.2・Python 3.15.1・pwsh 7.6.8・Node.js 24.22.1・tsc 7.0.2・Go 1.27.3・Rust 1.99.1・Ruby 4.0.9-1・PHP 8.5.12・Oracle AI Database Free 23.26.3",
+          "2026-10-24 時点 (README)"
+         ]
+        ],
+        "widths": [
+         "40mm",
+         "100mm",
+         "40mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "動作環境",
+     "blocks": [
+      {
+       "items": [
+        [
+         "OS",
+         "Windows 11 (高 DPI: PerMonitorV2、既定フォント Yu Gothic UI 9pt)"
+        ],
+        [
+         "配置",
+         "framework-dependent。%LOCALAPPDATA%\\Programs\\LangGenLab"
+        ],
+        [
+         "性能の目安 (README)",
+         "Intel N95・4 コアで 2 回目以降の起動 約 3 秒、待機中メモリ 約 90 MB"
+        ]
+       ],
+       "head": "項目"
+      }
+     ]
+    },
+    {
+     "title": "ソリューション構成",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "プロジェクト",
+         "種類",
+         "役割"
+        ],
+        "rows": [
+         [
+          "src/LangGenLab.App",
+          "WinExe (AssemblyName LangGenLab)",
+          "画面・図・CLI の入口"
+         ],
+         [
+          "src/LangGenLab.Core",
+          "クラスライブラリ (net10.0)",
+          "カタログ・取得とパーサー・差分と反映・DB・字句解析・生成・実行環境。Schema.sql・seed.json・Helpers を埋め込みリソースに持つ"
+         ],
+         [
+          "tests/LangGenLab.Tests",
+          "xUnit",
+          "パーサー・DB・生成・実行環境・字句解析等のテスト。Fixtures に公式ページの実物"
+         ]
+        ],
+        "widths": [
+         "44mm",
+         "46mm",
+         "90mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "機能仕様",
+   "sections": [
+    {
+     "title": "機能一覧",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "ID",
+         "機能",
+         "画面/引数"
+        ],
+        "rows": [
+         [
+          "F01",
+          "起動時の準備 (DB・表作成、カタログ同期、初期定義投入)",
+          "起動時"
+         ],
+         [
+          "F02",
+          "全体図の表示",
+          "① 全体図"
+         ],
+         [
+          "F03",
+          "言語の構造と字句の定義の表示・絞り込み",
+          "② 言語の構造"
+         ],
+         [
+          "F04",
+          "レッスン表示・本アプリの字句解析と簡易構造",
+          "③ 生成の過程"
+         ],
+         [
+          "F05",
+          "本物の生成 (12 言語) とキャッシュ",
+          "③・④・--selftest"
+         ],
+         [
+          "F06",
+          "行の連動強調・対応図",
+          "③ 生成の過程"
+         ],
+         [
+          "F07",
+          "2 言語の比較・早見表",
+          "④ 言語の比較"
+         ],
+         [
+          "F08",
+          "版の年表・機能の表示",
+          "⑤ 版の歴史"
+         ],
+         [
+          "F09",
+          "定義の取得と差分の記録 (STEP 1)",
+          "⑥・--update"
+         ],
+         [
+          "F10",
+          "差分の反映と履歴記録 (STEP 2)",
+          "⑥・--update --apply-all"
+         ],
+         [
+          "F11",
+          "取得の記録・変更履歴の表示",
+          "⑦ 更新履歴"
+         ],
+         [
+          "F12",
+          "実行環境の状態確認・最新版確認",
+          "⑧・--env-status"
+         ],
+         [
+          "F13",
+          "実行環境の作成・最新化と履歴記録",
+          "⑧・--env-install"
+         ],
+         [
+          "F14",
+          "同梱用の初期定義の書き出し",
+          "--export-seed"
+         ],
+         [
+          "F15",
+          "画面の自動撮影",
+          "--shots"
+         ]
+        ],
+        "widths": [
+         "14mm",
+         "110mm",
+         "56mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "機能ごとの処理概要",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "ID",
+         "入力",
+         "処理",
+         "出力・例外"
+        ],
+        "rows": [
+         [
+          "F01",
+          "appsettings.json",
+          "DB が無ければ CREATE DATABASE、Schema.sql を実行 (無い表だけ作成)、AUTO_CLOSE を OFF。言語・取得元の説明の指紋 (SHA-256) が m_meta と違えば同期。レッスンは LessonCatalog.Version が変わったら同期。定義が空なら埋め込み seed.json を SqlBulkCopy で投入し、取得元ごとに「初期登録」の履歴を残す",
+          "状態表示の文言。接続失敗はメッセージを出し終了コード 2"
+         ],
+         [
+          "F04",
+          "レッスン・編集中コード",
+          "GenericLexer が DB の定義 (予約語・文脈キーワード・将来の予約) で字句を判定し色分け。BlockTreeBuilder でブロックの入れ子を作る。編集後 700ms で再解析",
+          "字句の札・簡易構造"
+         ],
+         [
+          "F05",
+          "言語・コード・最適化/実行の設定",
+          "キャッシュキー = SHA-256(言語・ツール名・版・設定・改行を LF にしたコード)。キャッシュがあれば復元、無ければ生成器を実行し、本物なら t_generation_cache に JSON で保存。コンパイルの時間切れ 90 秒、実行 20 秒",
+          "GenerationResult (字句・構文木・診断・意味情報・生成物・実行出力)。ツールが無ければ図解の注記"
+         ],
+         [
+          "F09",
+          "対象の取得元",
+          "t_fetch_run を作成し、取得元を 1 つずつ順に取得 → パーサーで読み取り → その取得元の今の定義と比較 (DiffEngine) → t_diff・t_fetch_result に記録。1 か所の失敗で他を止めない",
+          "成功・失敗・差分件数。中止時は「中止しました」で記録"
+         ],
+         [
+          "F10",
+          "選んだ差分 ID",
+          "1 トランザクションで、未反映かつ反映を止めていない差分だけを m_spec_item/m_version/m_feature に適用し、t_change_history に記録、t_diff.applied を 1 に",
+          "反映件数。画面は再描画 (DefinitionsChanged)"
+         ],
+         [
+          "F12",
+          "プレビュー可否",
+          "各実行環境の PC の版 (ToolLocator)・アプリ専用の版 (current.json)・公式の最新版 (STEP 1 のときだけ配布元に問い合わせ) を集める",
+          "状態一覧。問い合わせ失敗は「確認できず」とエラー文"
+         ],
+         [
+          "F13",
+          "印を付けた実行環境",
+          "前提の確認 (tsc は Node.js) → 最新版の取得 → 最新なら何もしない (force 除く) → t_environment_history 開始 → ダウンロード → ハッシュ照合 → 一時フォルダーへ展開 → 動作確認 → current.json 保存 → 古い版を削除 → 履歴を成功で終了",
+          "失敗・中止は履歴に記録し、それまでの版は残る"
+         ],
+         [
+          "F14",
+          "出力ファイル",
+          "取得元ごとに DB の定義を SeedRecord にして JSON で保存",
+          "件数。ファイル未指定は終了コード 9"
+         ],
+         [
+          "F15",
+          "出力フォルダー",
+          "ウィンドウを 1500×920 にし、各タブ・各言語のレッスンを開いて生成し、PrintWindow で 32 枚撮る。⑥ STEP 1 と ⑧ STEP 1 は実際に押す",
+          "PNG"
+         ]
+        ],
+        "widths": [
+         "12mm",
+         "30mm",
+         "98mm",
+         "40mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "画面仕様",
+   "sections": [
+    {
+     "title": "画面一覧",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "画面 ID",
+         "画面",
+         "クラス (ファイル)",
+         "役割"
+        ],
+        "rows": [
+         [
+          "S00",
+          "メイン画面",
+          "MainForm (MainForm.cs)",
+          "帯・言語一覧・8 タブ・状態表示"
+         ],
+         [
+          "S01",
+          "① 全体図",
+          "FamilyMapView (OverviewViews.cs)・FamilyMapDiagram",
+          "提供元と実行環境の図"
+         ],
+         [
+          "S02",
+          "② 言語の構造",
+          "StructureView (OverviewViews.cs)・StructureDiagram",
+          "5 層の図・字句の定義"
+         ],
+         [
+          "S03",
+          "③ 生成の過程",
+          "GenerationView (GenerationView.cs)・Pipeline/TokenStrip/Tree/Correspondence・CodeEditor・GeneratedList",
+          "生成と対応"
+         ],
+         [
+          "S04",
+          "④ 言語の比較",
+          "CompareView・ComparePane (OverviewViews.cs)",
+          "2 言語比較"
+         ],
+         [
+          "S05",
+          "⑤ 版の歴史",
+          "VersionsView (VersionsView.cs)・TimelineDiagram",
+          "年表・機能"
+         ],
+         [
+          "S06",
+          "⑥ 定義の更新",
+          "UpdateView (UpdateView.cs)",
+          "STEP 1/2"
+         ],
+         [
+          "S07",
+          "⑦ 更新履歴",
+          "ChangeHistoryView (ChangeHistoryView.cs)",
+          "記録・履歴"
+         ],
+         [
+          "S08",
+          "⑧ 実行環境",
+          "EnvironmentView (EnvironmentView.cs)",
+          "状態・作成・最新化"
+         ],
+         [
+          "D01",
+          "定義を反映する",
+          "MessageBox (UpdateView.Apply)",
+          "反映の確認 (はい/いいえ)"
+         ],
+         [
+          "D02",
+          "実行環境を作成・最新化する",
+          "MessageBox (EnvironmentView.InstallAsync)",
+          "導入の確認 (はい/いいえ)"
+         ],
+         [
+          "D03",
+          "接続エラー",
+          "MessageBox (Program.Main)",
+          "SQL Server に接続できない"
+         ]
+        ],
+        "widths": [
+         "16mm",
+         "34mm",
+         "76mm",
+         "54mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "画面遷移",
+     "blocks": [
+      {
+       "p": "メイン画面のタブ切り替えが基本。① の言語の箱→③、帯のボタン→⑥/⑧、③ の［⑧ 実行環境を作成…］→⑧ (FocusLanguageAsync で印を付ける)、⑥/⑧ の STEP 2 → D01/D02。タブを開くたびに LoadTabAsync がその言語の内容を読み込む。⑧ は初回だけ PC の状態を読み込み、公式への問い合わせは STEP 1 のときだけ行う。"
+      }
+     ]
+    },
+    {
+     "title": "入力の検証規則",
+     "blocks": [
+      {
+       "items": [
+        [
+         "⑥ STEP 1",
+         "対象の取得元が 0 件なら取得しない (案内を表示)。実行中は STEP 1・STEP 2 を押せない"
+        ],
+        [
+         "⑥ STEP 2",
+         "印の付いた差分が 1 件以上かつ取得中でないときだけ押せる。反映済み・反映を止めた差分の印は読み取り専用"
+        ],
+        [
+         "⑧ STEP 2",
+         "印が 1 件以上かつ処理中でないときだけ押せる。処理中は一覧・STEP 1・印の操作を無効化"
+        ],
+        [
+         "③ 生成",
+         "実行環境が無い言語では［生成する］を無効化。別レッスンへ切り替えると実行中の生成を取り消す"
+        ],
+        [
+         "一覧",
+         "グリッドは読み取り専用 (印の列のみ編集可)。URL はダブルクリックで既定のブラウザーで開く"
+        ]
+       ],
+       "head": "項目"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "データ仕様",
+   "sections": [
+    {
+     "title": "テーブル一覧",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "テーブル",
+         "内容",
+         "主キー・一意"
+        ],
+        "rows": [
+         [
+          "m_meta",
+          "アプリの状態 (catalog_fingerprint・lesson_catalog_version・seed_label)",
+          "meta_key"
+         ],
+         [
+          "m_language",
+          "言語 12 件の説明",
+          "lang_code"
+         ],
+         [
+          "m_pipeline_stage",
+          "言語ごとの生成の段",
+          "(lang_code, seq)"
+         ],
+         [
+          "m_lesson",
+          "レッスン 72 本",
+          "lesson_id"
+         ],
+         [
+          "m_source",
+          "取得元 26 か所",
+          "source_code"
+         ],
+         [
+          "m_spec_item",
+          "字句の定義",
+          "item_id / UQ(lang_code, category, term)"
+         ],
+         [
+          "m_version",
+          "版",
+          "version_id / UQ(lang_code, version_name)"
+         ],
+         [
+          "m_feature",
+          "版ごとの機能",
+          "feature_id / UQ(lang_code, version_name, title)"
+         ],
+         [
+          "t_fetch_run",
+          "取得 1 回の記録",
+          "run_id"
+         ],
+         [
+          "t_fetch_result",
+          "取得元ごとの取得結果",
+          "(run_id, source_code)"
+         ],
+         [
+          "t_diff",
+          "見つけた差分",
+          "diff_id (IX run_id)"
+         ],
+         [
+          "t_change_history",
+          "定義の変更履歴",
+          "history_id (IX changed_at DESC)"
+         ],
+         [
+          "t_generation_cache",
+          "生成結果のキャッシュ",
+          "cache_key"
+         ],
+         [
+          "t_environment_history",
+          "実行環境の作成・最新化の記録",
+          "history_id (IX started_at DESC)"
+         ]
+        ],
+        "widths": [
+         "40mm",
+         "90mm",
+         "50mm"
+        ]
+       }
+      },
+      {
+       "p": "外部キー制約は定義していない。関係は列の値で結ぶ (lang_code → m_language、source_code → m_source、run_id → t_fetch_run)。語・版名・機能名は大文字小文字を区別する照合順序 Latin1_General_100_BIN2 (Rust の self と Self を区別)。"
+      }
+     ]
+    },
+    {
+     "title": "m_meta・m_language・m_pipeline_stage",
+     "blocks": [
+      {
+       "h3": "m_meta"
+      },
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "rows": [
+         [
+          "meta_key",
+          "NVARCHAR(100)",
+          "NO",
+          "PK",
+          "キー"
+         ],
+         [
+          "meta_value",
+          "NVARCHAR(MAX)",
+          "NO",
+          "",
+          "値"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "34mm",
+         "12mm",
+         "16mm",
+         "84mm"
+        ]
+       }
+      },
+      {
+       "h3": "m_language"
+      },
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "rows": [
+         [
+          "lang_code",
+          "VARCHAR(20)",
+          "NO",
+          "PK",
+          "言語コード (csharp・vb・fsharp・typescript・powershell・java・plsql・python・rust・go・ruby・php)"
+         ],
+         [
+          "lang_name",
+          "NVARCHAR(50)",
+          "NO",
+          "",
+          "表示名"
+         ],
+         [
+          "vendor",
+          "VARCHAR(20)",
+          "NO",
+          "",
+          "Microsoft・Oracle・Oss"
+         ],
+         [
+          "provider",
+          "NVARCHAR(200)",
+          "NO",
+          "",
+          "提供者"
+         ],
+         [
+          "summary",
+          "NVARCHAR(1000)",
+          "NO",
+          "",
+          "概要"
+         ],
+         [
+          "paradigm",
+          "NVARCHAR(200)",
+          "NO",
+          "",
+          "パラダイム"
+         ],
+         [
+          "typing",
+          "NVARCHAR(200)",
+          "NO",
+          "",
+          "型の付け方"
+         ],
+         [
+          "generated_form",
+          "NVARCHAR(300)",
+          "NO",
+          "",
+          "生成されるもの"
+         ],
+         [
+          "runtime_text",
+          "NVARCHAR(300)",
+          "NO",
+          "",
+          "実行の説明"
+         ],
+         [
+          "runtime_group",
+          "NVARCHAR(50)",
+          "NO",
+          "",
+          "実行環境の分類 (全体図の下段)"
+         ],
+         [
+          "official_home",
+          "NVARCHAR(400)",
+          "NO",
+          "",
+          "公式サイト"
+         ],
+         [
+          "sort_order",
+          "INT",
+          "NO",
+          "",
+          "並び順"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "34mm",
+         "12mm",
+         "16mm",
+         "84mm"
+        ]
+       }
+      },
+      {
+       "h3": "m_pipeline_stage"
+      },
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "rows": [
+         [
+          "lang_code",
+          "VARCHAR(20)",
+          "NO",
+          "PK",
+          "言語"
+         ],
+         [
+          "seq",
+          "INT",
+          "NO",
+          "PK",
+          "段の順"
+         ],
+         [
+          "stage_key",
+          "VARCHAR(30)",
+          "NO",
+          "",
+          "段のキー"
+         ],
+         [
+          "stage_name",
+          "NVARCHAR(50)",
+          "NO",
+          "",
+          "段の名前"
+         ],
+         [
+          "input_text",
+          "NVARCHAR(100)",
+          "NO",
+          "",
+          "入力"
+         ],
+         [
+          "output_text",
+          "NVARCHAR(100)",
+          "NO",
+          "",
+          "出力"
+         ],
+         [
+          "detail",
+          "NVARCHAR(1000)",
+          "NO",
+          "",
+          "説明"
+         ],
+         [
+          "view_kind",
+          "VARCHAR(20)",
+          "NO",
+          "",
+          "対応するタブ (Source・Tokens・Tree・Semantic・Generated・Run)"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "34mm",
+         "12mm",
+         "16mm",
+         "84mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "m_lesson・m_source",
+     "blocks": [
+      {
+       "h3": "m_lesson"
+      },
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "rows": [
+         [
+          "lesson_id",
+          "VARCHAR(40)",
+          "NO",
+          "PK",
+          "例 csharp-01-hello"
+         ],
+         [
+          "lang_code",
+          "VARCHAR(20)",
+          "NO",
+          "",
+          "言語"
+         ],
+         [
+          "topic",
+          "VARCHAR(20)",
+          "NO",
+          "",
+          "hello・vars・control・func・types・special"
+         ],
+         [
+          "seq",
+          "INT",
+          "NO",
+          "",
+          "順"
+         ],
+         [
+          "title",
+          "NVARCHAR(200)",
+          "NO",
+          "",
+          "題名"
+         ],
+         [
+          "code_text",
+          "NVARCHAR(MAX)",
+          "NO",
+          "",
+          "コード"
+         ],
+         [
+          "points_json",
+          "NVARCHAR(MAX)",
+          "NO",
+          "",
+          "書き方のポイント (JSON 配列)"
+         ],
+         [
+          "notes_json",
+          "NVARCHAR(MAX)",
+          "NO",
+          "",
+          "行の解説 (JSON。行と解説)"
+         ],
+         [
+          "watch_point",
+          "NVARCHAR(2000)",
+          "NO",
+          "",
+          "見どころ"
+         ],
+         [
+          "conceptual",
+          "NVARCHAR(MAX)",
+          "NO",
+          "",
+          "概念的な生成結果 (図解)"
+         ],
+         [
+          "spec_url",
+          "NVARCHAR(400)",
+          "NO",
+          "",
+          "根拠の公式ページ"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "34mm",
+         "12mm",
+         "16mm",
+         "84mm"
+        ]
+       }
+      },
+      {
+       "h3": "m_source"
+      },
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "rows": [
+         [
+          "source_code",
+          "VARCHAR(40)",
+          "NO",
+          "PK",
+          "取得元コード"
+         ],
+         [
+          "lang_code",
+          "VARCHAR(20)",
+          "NO",
+          "",
+          "言語"
+         ],
+         [
+          "kind_label",
+          "NVARCHAR(30)",
+          "NO",
+          "",
+          "種類 (キーワード・版 等)"
+         ],
+         [
+          "title",
+          "NVARCHAR(300)",
+          "NO",
+          "",
+          "題名"
+         ],
+         [
+          "home_url",
+          "NVARCHAR(400)",
+          "NO",
+          "",
+          "公式ページ"
+         ],
+         [
+          "enabled",
+          "BIT",
+          "NO",
+          "",
+          "有効 (既定 1)"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "34mm",
+         "12mm",
+         "16mm",
+         "84mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "m_spec_item・m_version・m_feature",
+     "blocks": [
+      {
+       "h3": "m_spec_item"
+      },
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "rows": [
+         [
+          "item_id",
+          "BIGINT IDENTITY",
+          "NO",
+          "PK",
+          "連番"
+         ],
+         [
+          "lang_code",
+          "VARCHAR(20)",
+          "NO",
+          "UQ",
+          "言語"
+         ],
+         [
+          "category",
+          "NVARCHAR(20)",
+          "NO",
+          "UQ",
+          "予約語・文脈キーワード・将来の予約・演算子・区切り・予約を解除"
+         ],
+         [
+          "term",
+          "NVARCHAR(100) BIN2",
+          "NO",
+          "UQ",
+          "語"
+         ],
+         [
+          "summary",
+          "NVARCHAR(1000)",
+          "NO",
+          "",
+          "説明 (公式より)"
+         ],
+         [
+          "doc_url",
+          "NVARCHAR(500)",
+          "NO",
+          "",
+          "公式 URL"
+         ],
+         [
+          "source_code",
+          "VARCHAR(40)",
+          "NO",
+          "IX",
+          "取得元"
+         ],
+         [
+          "first_seen_at",
+          "DATETIME2(0)",
+          "NO",
+          "",
+          "最初に記録"
+         ],
+         [
+          "updated_at",
+          "DATETIME2(0)",
+          "NO",
+          "",
+          "更新"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "34mm",
+         "12mm",
+         "16mm",
+         "84mm"
+        ]
+       }
+      },
+      {
+       "h3": "m_version"
+      },
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "rows": [
+         [
+          "version_id",
+          "BIGINT IDENTITY",
+          "NO",
+          "PK",
+          "連番"
+         ],
+         [
+          "lang_code",
+          "VARCHAR(20)",
+          "NO",
+          "UQ",
+          "言語"
+         ],
+         [
+          "version_name",
+          "NVARCHAR(50) BIN2",
+          "NO",
+          "UQ",
+          "版"
+         ],
+         [
+          "released_on",
+          "DATE",
+          "YES",
+          "",
+          "公開日 (分からなければ NULL)"
+         ],
+         [
+          "channel",
+          "NVARCHAR(30)",
+          "NO",
+          "",
+          "安定版・LTS・プレビュー・修正版 等"
+         ],
+         [
+          "detail",
+          "NVARCHAR(300)",
+          "NO",
+          "",
+          "補足"
+         ],
+         [
+          "doc_url",
+          "NVARCHAR(500)",
+          "NO",
+          "",
+          "公式 URL"
+         ],
+         [
+          "source_code",
+          "VARCHAR(40)",
+          "NO",
+          "",
+          "取得元"
+         ],
+         [
+          "first_seen_at",
+          "DATETIME2(0)",
+          "NO",
+          "",
+          "最初に記録"
+         ],
+         [
+          "updated_at",
+          "DATETIME2(0)",
+          "NO",
+          "",
+          "更新"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "34mm",
+         "12mm",
+         "16mm",
+         "84mm"
+        ]
+       }
+      },
+      {
+       "h3": "m_feature"
+      },
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "rows": [
+         [
+          "feature_id",
+          "BIGINT IDENTITY",
+          "NO",
+          "PK",
+          "連番"
+         ],
+         [
+          "lang_code",
+          "VARCHAR(20)",
+          "NO",
+          "UQ",
+          "言語"
+         ],
+         [
+          "version_name",
+          "NVARCHAR(50) BIN2",
+          "NO",
+          "UQ",
+          "版"
+         ],
+         [
+          "title",
+          "NVARCHAR(300) BIN2",
+          "NO",
+          "UQ",
+          "機能名"
+         ],
+         [
+          "summary",
+          "NVARCHAR(300)",
+          "NO",
+          "",
+          "補足"
+         ],
+         [
+          "doc_url",
+          "NVARCHAR(500)",
+          "NO",
+          "",
+          "公式 URL"
+         ],
+         [
+          "source_code",
+          "VARCHAR(40)",
+          "NO",
+          "",
+          "取得元"
+         ],
+         [
+          "first_seen_at",
+          "DATETIME2(0)",
+          "NO",
+          "",
+          "最初に記録"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "34mm",
+         "12mm",
+         "16mm",
+         "84mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "t_fetch_run・t_fetch_result",
+     "blocks": [
+      {
+       "h3": "t_fetch_run"
+      },
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "rows": [
+         [
+          "run_id",
+          "BIGINT IDENTITY",
+          "NO",
+          "PK",
+          "回"
+         ],
+         [
+          "started_at",
+          "DATETIME2(0)",
+          "NO",
+          "",
+          "開始"
+         ],
+         [
+          "finished_at",
+          "DATETIME2(0)",
+          "YES",
+          "",
+          "終了"
+         ],
+         [
+          "triggered_by",
+          "NVARCHAR(100)",
+          "NO",
+          "",
+          "実行した人 (コマンドは「（コマンド）」付き)"
+         ],
+         [
+          "source_count",
+          "INT",
+          "NO",
+          "",
+          "取得元数 (既定 0)"
+         ],
+         [
+          "ok_count",
+          "INT",
+          "NO",
+          "",
+          "成功数"
+         ],
+         [
+          "fail_count",
+          "INT",
+          "NO",
+          "",
+          "失敗数"
+         ],
+         [
+          "diff_count",
+          "INT",
+          "NO",
+          "",
+          "差分数"
+         ],
+         [
+          "applied_count",
+          "INT",
+          "NO",
+          "",
+          "反映数"
+         ],
+         [
+          "note",
+          "NVARCHAR(500)",
+          "NO",
+          "",
+          "まとめ"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "34mm",
+         "12mm",
+         "16mm",
+         "84mm"
+        ]
+       }
+      },
+      {
+       "h3": "t_fetch_result"
+      },
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "rows": [
+         [
+          "run_id",
+          "BIGINT",
+          "NO",
+          "PK",
+          "回"
+         ],
+         [
+          "source_code",
+          "VARCHAR(40)",
+          "NO",
+          "PK",
+          "取得元"
+         ],
+         [
+          "success",
+          "BIT",
+          "NO",
+          "",
+          "成否 (件数が最低未満は失敗)"
+         ],
+         [
+          "http_status",
+          "INT",
+          "NO",
+          "",
+          "HTTP 状態"
+         ],
+         [
+          "bytes",
+          "BIGINT",
+          "NO",
+          "",
+          "本文のバイト数"
+         ],
+         [
+          "sha256",
+          "CHAR(64)",
+          "NO",
+          "",
+          "本文の SHA-256"
+         ],
+         [
+          "item_count",
+          "INT",
+          "NO",
+          "",
+          "読めた件数"
+         ],
+         [
+          "elapsed_ms",
+          "BIGINT",
+          "NO",
+          "",
+          "所要時間"
+         ],
+         [
+          "message",
+          "NVARCHAR(1000)",
+          "NO",
+          "",
+          "結果の文"
+         ],
+         [
+          "content_changed",
+          "BIT",
+          "NO",
+          "",
+          "前回から本文が変わったか"
+         ],
+         [
+          "fetched_at",
+          "DATETIME2(0)",
+          "NO",
+          "",
+          "取得日時"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "34mm",
+         "12mm",
+         "16mm",
+         "84mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "t_diff・t_change_history",
+     "blocks": [
+      {
+       "h3": "t_diff"
+      },
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "rows": [
+         [
+          "diff_id",
+          "BIGINT IDENTITY",
+          "NO",
+          "PK",
+          "連番"
+         ],
+         [
+          "run_id",
+          "BIGINT",
+          "NO",
+          "IX",
+          "回"
+         ],
+         [
+          "source_code",
+          "VARCHAR(40)",
+          "NO",
+          "",
+          "取得元"
+         ],
+         [
+          "lang_code",
+          "VARCHAR(20)",
+          "NO",
+          "",
+          "言語"
+         ],
+         [
+          "record_kind",
+          "VARCHAR(10)",
+          "NO",
+          "",
+          "Item・Version・Feature"
+         ],
+         [
+          "change_type",
+          "NVARCHAR(10)",
+          "NO",
+          "",
+          "追加・削除・変更・区分変更"
+         ],
+         [
+          "category",
+          "NVARCHAR(50)",
+          "NO",
+          "",
+          "区分・版"
+         ],
+         [
+          "item_key",
+          "NVARCHAR(300)",
+          "NO",
+          "",
+          "語・版・機能"
+         ],
+         [
+          "old_category",
+          "NVARCHAR(50)",
+          "NO",
+          "",
+          "前の区分"
+         ],
+         [
+          "old_value",
+          "NVARCHAR(1000)",
+          "NO",
+          "",
+          "前"
+         ],
+         [
+          "new_value",
+          "NVARCHAR(1000)",
+          "NO",
+          "",
+          "後"
+         ],
+         [
+          "payload_json",
+          "NVARCHAR(MAX)",
+          "NO",
+          "",
+          "反映に使う新しいレコード (JSON)"
+         ],
+         [
+          "blocked_reason",
+          "NVARCHAR(500)",
+          "NO",
+          "",
+          "反映を止めた理由"
+         ],
+         [
+          "applied",
+          "BIT",
+          "NO",
+          "",
+          "反映済み (既定 0)"
+         ],
+         [
+          "applied_at",
+          "DATETIME2(0)",
+          "YES",
+          "",
+          "反映日時"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "34mm",
+         "12mm",
+         "16mm",
+         "84mm"
+        ]
+       }
+      },
+      {
+       "h3": "t_change_history"
+      },
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "rows": [
+         [
+          "history_id",
+          "BIGINT IDENTITY",
+          "NO",
+          "PK",
+          "連番"
+         ],
+         [
+          "changed_at",
+          "DATETIME2(0)",
+          "NO",
+          "IX",
+          "反映日時"
+         ],
+         [
+          "run_id",
+          "BIGINT",
+          "YES",
+          "",
+          "回 (初期登録は NULL)"
+         ],
+         [
+          "lang_code",
+          "VARCHAR(20)",
+          "NO",
+          "",
+          "言語"
+         ],
+         [
+          "record_kind",
+          "VARCHAR(10)",
+          "NO",
+          "",
+          "種類"
+         ],
+         [
+          "change_type",
+          "NVARCHAR(10)",
+          "NO",
+          "",
+          "変化 (初期登録を含む)"
+         ],
+         [
+          "category",
+          "NVARCHAR(50)",
+          "NO",
+          "",
+          "区分・版 (区分変更は「前 → 後」)"
+         ],
+         [
+          "item_key",
+          "NVARCHAR(300)",
+          "NO",
+          "",
+          "語・版・機能"
+         ],
+         [
+          "old_value",
+          "NVARCHAR(1000)",
+          "NO",
+          "",
+          "前"
+         ],
+         [
+          "new_value",
+          "NVARCHAR(1000)",
+          "NO",
+          "",
+          "後"
+         ],
+         [
+          "source_code",
+          "VARCHAR(40)",
+          "NO",
+          "",
+          "取得元"
+         ],
+         [
+          "changed_by",
+          "NVARCHAR(100)",
+          "NO",
+          "",
+          "反映した人"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "34mm",
+         "12mm",
+         "16mm",
+         "84mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "t_generation_cache・t_environment_history",
+     "blocks": [
+      {
+       "h3": "t_generation_cache"
+      },
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "rows": [
+         [
+          "cache_key",
+          "CHAR(64)",
+          "NO",
+          "PK",
+          "SHA-256 (言語・ツール・版・設定・コード)"
+         ],
+         [
+          "lang_code",
+          "VARCHAR(20)",
+          "NO",
+          "",
+          "言語"
+         ],
+         [
+          "tool_name",
+          "NVARCHAR(100)",
+          "NO",
+          "",
+          "ツール名"
+         ],
+         [
+          "tool_version",
+          "NVARCHAR(100)",
+          "NO",
+          "",
+          "ツールの版"
+         ],
+         [
+          "created_at",
+          "DATETIME2(0)",
+          "NO",
+          "",
+          "作成日時"
+         ],
+         [
+          "elapsed_ms",
+          "BIGINT",
+          "NO",
+          "",
+          "生成の所要時間"
+         ],
+         [
+          "result_json",
+          "NVARCHAR(MAX)",
+          "NO",
+          "",
+          "GenerationResult の JSON"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "34mm",
+         "12mm",
+         "16mm",
+         "84mm"
+        ]
+       }
+      },
+      {
+       "h3": "t_environment_history"
+      },
+      {
+       "table": {
+        "head": [
+         "列名",
+         "型",
+         "NULL",
+         "キー",
+         "説明"
+        ],
+        "rows": [
+         [
+          "history_id",
+          "BIGINT IDENTITY",
+          "NO",
+          "PK",
+          "連番"
+         ],
+         [
+          "started_at",
+          "DATETIME2(0)",
+          "NO",
+          "IX",
+          "開始"
+         ],
+         [
+          "finished_at",
+          "DATETIME2(0)",
+          "YES",
+          "",
+          "終了"
+         ],
+         [
+          "runtime_key",
+          "VARCHAR(20)",
+          "NO",
+          "",
+          "dotnet〜oracle"
+         ],
+         [
+          "runtime_title",
+          "NVARCHAR(100)",
+          "NO",
+          "",
+          "表示名"
+         ],
+         [
+          "action",
+          "NVARCHAR(10)",
+          "NO",
+          "",
+          "作成・最新化・確認"
+         ],
+         [
+          "old_version",
+          "NVARCHAR(100)",
+          "NO",
+          "",
+          "前の版"
+         ],
+         [
+          "new_version",
+          "NVARCHAR(100)",
+          "NO",
+          "",
+          "新しい版"
+         ],
+         [
+          "is_preview",
+          "BIT",
+          "NO",
+          "",
+          "プレビュー版か"
+         ],
+         [
+          "result",
+          "NVARCHAR(10)",
+          "NO",
+          "",
+          "成功・失敗・中止"
+         ],
+         [
+          "download_url",
+          "NVARCHAR(500)",
+          "NO",
+          "",
+          "取得元"
+         ],
+         [
+          "hash_text",
+          "NVARCHAR(200)",
+          "NO",
+          "",
+          "照合したハッシュ"
+         ],
+         [
+          "install_dir",
+          "NVARCHAR(400)",
+          "NO",
+          "",
+          "入れた場所"
+         ],
+         [
+          "message",
+          "NVARCHAR(MAX)",
+          "NO",
+          "",
+          "ログ"
+         ],
+         [
+          "run_by",
+          "NVARCHAR(100)",
+          "NO",
+          "",
+          "実行者"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "34mm",
+         "12mm",
+         "16mm",
+         "84mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "ファイル形式と保存先",
+     "blocks": [
+      {
+       "items": [
+        [
+         "appsettings.json",
+         "実行ファイルと同じフォルダー。{\"ConnectionStrings\":{\"LangGenLab\":\"…\"}}。無い・空なら既定の接続文字列"
+        ],
+        [
+         "seed.json (埋め込み)",
+         "SeedFile: FetchedAt・Note・Records[] (取得元コード・種類・言語・区分・キー・値・チャンネル・補足・URL)。--export-seed で同形式を書き出す"
+        ],
+        [
+         "tools\\<key>\\current.json",
+         "RuntimeManifest: Key・Version・Root・InstalledAt・DownloadUrl・Hash・IsPreview。Root が無ければ未導入とみなす"
+        ],
+        [
+         "データフォルダー",
+         "%LOCALAPPDATA%\\LangGenLab (生成の作業フォルダー・tools)。Ruby は %LOCALAPPDATA%\\Programs\\LangGenLab-runtimes\\ruby (AppContainer の ACE を継承するフォルダーでは RubyInstaller の専用アセンブリが読めず 0xC0150002 で止まるため)"
+        ],
+        [
+         "ダウンロード一時",
+         "tools\\<key>\\_download (照合・展開後に削除)、展開は <版>.tmp → <版> に移動"
+        ]
+       ],
+       "head": "項目"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "外部インターフェース",
+   "sections": [
+    {
+     "title": "定義の取得元 (26 か所・HTTPS GET)",
+     "blocks": [
+      {
+       "p": "すべて各言語の公式。User-Agent は LangGenLab/1.0、タイムアウト 90 秒、GitHub API には Accept: application/vnd.github+json と X-GitHub-Api-Version: 2022-11-28 を付ける。「最低件数」を下回ると取得は失敗扱いとし削除の反映を止める。"
+      },
+      {
+       "table": {
+        "head": [
+         "コード",
+         "言語",
+         "種類",
+         "取得先",
+         "最低件数"
+        ],
+        "rows": [
+         [
+          "cs-keywords",
+          "C#",
+          "キーワード",
+          "dotnet/docs keywords/index.md",
+          "100"
+         ],
+         [
+          "cs-operators",
+          "C#",
+          "演算子",
+          "dotnet/docs operators/index.md",
+          "40"
+         ],
+         [
+          "cs-versions",
+          "C#",
+          "版と機能",
+          "dotnet/csharplang Language-Version-History.md",
+          "100"
+         ],
+         [
+          "vb-keywords",
+          "VB",
+          "キーワード",
+          "dotnet/docs visual-basic keywords/index.md",
+          "100"
+         ],
+         [
+          "vb-versions",
+          "VB",
+          "版と機能",
+          "dotnet/docs visual-basic whats-new/index.md",
+          "10"
+         ],
+         [
+          "fs-keywords",
+          "F#",
+          "キーワード",
+          "dotnet/docs keyword-reference.md",
+          "60"
+         ],
+         [
+          "fs-versions",
+          "F#",
+          "版",
+          "dotnet/docs fsharp/toc.yml",
+          "5"
+         ],
+         [
+          "ts-keywords",
+          "TypeScript",
+          "キーワード・記号",
+          "microsoft/TypeScript scanner.go・kind_generated.go",
+          "80"
+         ],
+         [
+          "ts-versions",
+          "TypeScript",
+          "版",
+          "api.github.com microsoft/TypeScript releases",
+          "10"
+         ],
+         [
+          "ps-keywords",
+          "PowerShell",
+          "キーワード",
+          "PowerShell metadata.json→PowerShell-Docs about_Language_Keywords.md",
+          "30"
+         ],
+         [
+          "ps-versions",
+          "PowerShell",
+          "版",
+          "metadata.json・api.github.com PowerShell releases",
+          "10"
+         ],
+         [
+          "java-keywords",
+          "Java",
+          "キーワード",
+          "docs.oracle.com/javase/specs (最新 SE を判定)→JLS 第 3 章 §3.9",
+          "50"
+         ],
+         [
+          "java-versions",
+          "Java",
+          "版",
+          "docs.oracle.com/javase/specs",
+          "10"
+         ],
+         [
+          "java-jeps",
+          "Java",
+          "機能",
+          "openjdk.org/jeps/0",
+          "200"
+         ],
+         [
+          "plsql-keywords",
+          "PL/SQL",
+          "キーワード",
+          "docs.oracle.com … 26/lnpls plsql-reserved-words-keywords.html",
+          "100"
+         ],
+         [
+          "plsql-changes",
+          "PL/SQL",
+          "版と機能",
+          "docs.oracle.com … 26/lnpls release-changes.html",
+          "3"
+         ],
+         [
+          "py-keywords",
+          "Python",
+          "キーワード",
+          "python/cpython Lib/keyword.py",
+          "30"
+         ],
+         [
+          "py-versions",
+          "Python",
+          "版",
+          "peps.python.org/api/release-cycle.json",
+          "10"
+         ],
+         [
+          "rs-keywords",
+          "Rust",
+          "キーワード",
+          "rust-lang/reference src/keywords.md",
+          "40"
+         ],
+         [
+          "rs-versions",
+          "Rust",
+          "版と機能",
+          "rust-lang/rust RELEASES.md",
+          "50"
+         ],
+         [
+          "go-keywords",
+          "Go",
+          "キーワード・記号",
+          "go.dev/ref/spec",
+          "40"
+         ],
+         [
+          "go-versions",
+          "Go",
+          "版",
+          "go.dev/doc/devel/release",
+          "50"
+         ],
+         [
+          "rb-keywords",
+          "Ruby",
+          "キーワード",
+          "ruby/ruby doc/syntax/keywords.rdoc",
+          "30"
+         ],
+         [
+          "rb-versions",
+          "Ruby",
+          "版",
+          "ruby/www.ruby-lang.org _data/releases.yml",
+          "50"
+         ],
+         [
+          "php-keywords",
+          "PHP",
+          "キーワード",
+          "php/doc-en appendices/reserved.xml",
+          "50"
+         ],
+         [
+          "php-versions",
+          "PHP",
+          "版",
+          "www.php.net/releases/index.php?json&version=8",
+          "20"
+         ]
+        ],
+        "widths": [
+         "28mm",
+         "20mm",
+         "24mm",
+         "92mm",
+         "16mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "実行環境の配布元 (11 種)",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "key",
+         "実行環境",
+         "最新版の調べ方・取得先",
+         "照合",
+         "形式"
+        ],
+        "rows": [
+         [
+          "dotnet",
+          ".NET SDK",
+          "builds.dotnet.microsoft.com releases-index.json→系列の releases.json",
+          "SHA-512",
+          "zip"
+         ],
+         [
+          "java",
+          "JDK(OpenJDK)",
+          "jdk.java.net (Ready for use / Early access)→download.java.net の zip",
+          "公開の .sha256",
+          "zip"
+         ],
+         [
+          "python",
+          "Python",
+          "python.org api/v2/downloads/release→embeddable package (64bit)",
+          "API の sha256_sum",
+          "zip"
+         ],
+         [
+          "pwsh",
+          "PowerShell 7",
+          "GitHub Releases PowerShell/PowerShell の win-x64.zip",
+          "asset digest(SHA-256)",
+          "zip"
+         ],
+         [
+          "node",
+          "Node.js",
+          "nodejs.org/dist/index.json (正式版は LTS)",
+          "SHASUMS256.txt",
+          "zip"
+         ],
+         [
+          "typescript",
+          "tsc",
+          "npm レジストリ typescript (latest / beta) を npm で導入",
+          "npm の integrity(SHA-512)",
+          "npm"
+         ],
+         [
+          "go",
+          "Go",
+          "go.dev/dl/?mode=json の windows-amd64 zip",
+          "JSON の sha256",
+          "zip"
+         ],
+         [
+          "rust",
+          "Rust",
+          "static.rust-lang.org rustup-init.exe (版は channel-rust-stable.toml)。RUSTUP_HOME/CARGO_HOME をアプリ専用に",
+          "公開の .sha256(部品は rustup)",
+          "rustup"
+         ],
+         [
+          "ruby",
+          "Ruby",
+          "RubyInstaller GitHub Releases の 7z (tar.exe で展開)",
+          "asset digest",
+          "7z"
+         ],
+         [
+          "php",
+          "PHP",
+          "windows.php.net releases.json (最新系列 NTS x64)",
+          "JSON の sha256",
+          "zip"
+         ],
+         [
+          "oracle",
+          "Oracle AI Database Free",
+          "container-registry.oracle.com database/free:latest-lite (Docker Engine API で pull)。学習用スキーマ LGL を作成",
+          "docker の digest",
+          "コンテナー"
+         ]
+        ],
+        "widths": [
+         "18mm",
+         "28mm",
+         "86mm",
+         "30mm",
+         "18mm"
+        ]
+       }
+      },
+      {
+       "p": "ダウンロードのタイムアウトは 30 分、tar.exe による展開は 20 分。Docker Desktop を起動する前に、前回残った AF_UNIX ソケットのファイルを (Docker が動いていないときだけ) docker-desktop の WSL の中から片付ける。起動に失敗したら backend.error.json の理由を表示する。"
+      }
+     ]
+    },
+    {
+     "title": "外部ツールの呼び出し (生成)",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "言語",
+         "生成器",
+         "呼び出し"
+        ],
+        "rows": [
+         [
+          "C#・VB",
+          "RoslynGenerator",
+          "同梱の Roslyn 5.9.0 で CSharpCompilation/VisualBasicCompilation.Emit。構文木・字句・診断・意味情報・IL(自前の IlDisassembler)と PDB のシーケンスポイントで行対応"
+         ],
+         [
+          "F#",
+          "FSharpGenerator",
+          "dotnet fsc.dll --targetprofile:netcore --debug:portable (@rsp で参照アセンブリ)。IL を逆アセンブル"
+         ],
+         [
+          "TypeScript",
+          "TypeScriptGenerator",
+          "tsc --target es2022 --module esnext --moduleDetection force --strict --sourceMap --declaration。JavaScript・.d.ts・ソースマップで行対応、node で実行"
+         ],
+         [
+          "PowerShell",
+          "PowerShellGenerator",
+          "pwsh で pshelper.ps1 ([Parser]::ParseFile) を実行しトークンと AST を取得"
+         ],
+         [
+          "Java",
+          "JavaGenerator",
+          "javac -g -Xlint:all → javap -v -p -c -l (LineNumberTable で行対応)。JavaAstDump.java で構文木"
+         ],
+         [
+          "PL/SQL",
+          "PlSqlGenerator",
+          "docker exec … sqlplus -s / as sysdba。無名ブロックは LGL$LESSON プロシージャに同じ行のまま書き換えて PL/Scope を収集し、削除後に無名ブロックで実行"
+         ],
+         [
+          "Python",
+          "PythonGenerator",
+          "python -I -X utf8 pyhelper.py (tokenize・ast・symtable・compile・dis)"
+         ],
+         [
+          "Rust",
+          "RustGenerator",
+          "rustc --edition=2024 -C debuginfo=1 --emit=mir,llvm-ir,link。LLVM IR の !DILocation で行対応"
+         ],
+         [
+          "Go",
+          "GoGenerator",
+          "goast.go (go/scanner・go/ast・go/types、版ごとに exe をキャッシュ) と go build -gcflags=\"-S -m\" (最適化なしは -N -l を追加)"
+         ],
+         [
+          "Ruby",
+          "RubyGenerator",
+          "rbhelper.rb (Prism の字句・構文木) と ruby --dump=insns"
+         ],
+         [
+          "PHP",
+          "PhpGenerator",
+          "phphelper.php (PhpToken)、php -l、phpdbg -n -p* (opcode)"
+         ]
+        ],
+        "widths": [
+         "24mm",
+         "36mm",
+         "120mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "コマンドライン引数",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "引数",
+         "動作",
+         "終了コード"
+        ],
+        "rows": [
+         [
+          "(なし)",
+          "画面を開く",
+          "0"
+         ],
+         [
+          "--update [--apply-all]",
+          "全取得元を取得し差分を記録 (反映まで)",
+          "失敗あり 1 / 0"
+         ],
+         [
+          "--export-seed <file>",
+          "DB の定義を seed.json 形式で書き出す",
+          "0 / 未指定 9"
+         ],
+         [
+          "--selftest",
+          "DB の件数と各言語の生成ツールを表示",
+          "0 / 定義かレッスンが無ければ 1"
+         ],
+         [
+          "--env-status [--latest] [--preview]",
+          "実行環境の状態",
+          "0"
+         ],
+         [
+          "--env-install <key,…|all> [--preview] [--force]",
+          "作成・最新化",
+          "失敗あり 1 / 未指定 9"
+         ],
+         [
+          "--shots <folder>",
+          "自動撮影",
+          "0"
+         ],
+         [
+          "(共通)",
+          "SQL Server に接続できない",
+          "2"
+         ]
+        ],
+        "widths": [
+         "62mm",
+         "86mm",
+         "32mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "処理仕様",
+   "sections": [
+    {
+     "title": "差分の判定 (DiffEngine)",
+     "blocks": [
+      {
+       "ul": [
+        "識別子: 字句は 言語|区分|語、機能は 言語|版|機能名、版は 言語|版。",
+        "変更の判定: 版は 公開日|チャンネル の違い、字句・機能は説明 (Value) の違い。",
+        "区分変更: 同じ語が削除と追加の両方に現れたら 1 件の「区分変更」にまとめる。",
+        "反映止め: 読めた件数 < 最低件数、または 今の定義の件数 × 0.5 未満 のとき、削除と区分変更に blocked_reason を付ける。",
+        "並び: 種類 → 変化 → 区分 → キー の順。"
+       ]
+      }
+     ]
+    },
+    {
+     "title": "生成の段の札 (③)",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "段",
+         "実行環境あり",
+         "実行環境なし"
+        ],
+        "rows": [
+         [
+          "字句",
+          "C#・VB・Python・PowerShell・Go・Ruby・PHP は「本物＋定義」、他は「定義で再現」",
+          "定義で再現"
+         ],
+         [
+          "構文木",
+          "C#・VB・Java・Python・PowerShell・Go・Ruby は「本物」、PL/SQL は「本物（PL/Scope）」、他は「簡易構造」",
+          "簡易構造"
+         ],
+         [
+          "意味解析",
+          "本物（診断）",
+          "図解"
+         ],
+         [
+          "生成・実行",
+          "本物",
+          "図解"
+         ]
+        ],
+        "widths": [
+         "24mm",
+         "120mm",
+         "36mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "ツールの探索 (ToolLocator)",
+     "blocks": [
+      {
+       "p": "まず tools\\<key>\\current.json のアプリ専用の版、無ければ PATH・よく入る場所 (JAVA_HOME など) を探す。版の確認はツールを起動して行い、結果を覚える (作成・最新化の後は ForgetAll で忘れる)。"
+      }
+     ]
+    },
+    {
+     "title": "実行環境の状態判定",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "状態",
+         "条件"
+        ],
+        "rows": [
+         [
+          "未導入（作成できます）",
+          "アプリ専用・PC のどちらにも無い"
+         ],
+         [
+          "導入済み（最新版は未確認）",
+          "導入済みで STEP 1 未実施"
+         ],
+         [
+          "最新版を確認できませんでした",
+          "問い合わせでエラー"
+         ],
+         [
+          "更新があります（版）",
+          "公式の版 > アプリが使う版 (数値比較)"
+         ],
+         [
+          "最新です",
+          "上記以外"
+         ]
+        ],
+        "widths": [
+         "60mm",
+         "120mm"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "title": "上端の帯の注意表示",
+     "blocks": [
+      {
+       "p": "未反映の差分がある、前回の取得で失敗がある、または最終取得から 30 日を超えたとき、文字色を注意色にする。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "非機能",
+   "sections": [
+    {
+     "title": "性能",
+     "blocks": [
+      {
+       "items": [
+        [
+         "起動",
+         "DB 作成時に AUTO_CLOSE OFF (Express 既定 ON だと毎回 7〜8 秒)。カタログは指紋が変わったときだけ書き直す。初回の定義投入は SqlBulkCopy"
+        ],
+        [
+         "生成",
+         "結果を DB にキャッシュし、レッスンを開いたときはキャッシュだけを表示"
+        ],
+        [
+         "通信",
+         "取得元は 1 か所ずつ順に取得 (同時接続しない)"
+        ],
+        [
+         "描画",
+         "WebView 等を使わず GDI+ で自前描画。大きな構文木は見えている範囲だけ描く"
+        ]
+       ],
+       "head": "項目"
+      }
+     ]
+    },
+    {
+     "title": "セキュリティ",
+     "blocks": [
+      {
+       "items": [
+        [
+         "認証",
+         "SQL Server は Windows 認証 (Integrated Security)。アプリ自身の利用者認証は無い"
+        ],
+        [
+         "SQL",
+         "値はすべてパラメーター化。DB 名だけは識別子のため ] をエスケープして角括弧で囲む"
+        ],
+        [
+         "配布物の検証",
+         "公開のハッシュ (SHA-256/512・npm integrity・docker digest) と照合し、合わなければ使わない"
+        ],
+        [
+         "影響範囲",
+         "実行環境はアプリ専用フォルダーにのみ入れ、PATH・レジストリ・PC の既存の版は変えない"
+        ],
+        [
+         "Oracle",
+         "学習用スキーマ LGL はパスワードなしのスキーマ専用アカウント。操作は docker exec の sqlplus / as sysdba (OS 認証)"
+        ],
+        [
+         "秘密情報",
+         "接続文字列に資格情報は含まない。API キー等は使わない"
+        ],
+        [
+         "依存の脆弱性",
+         "NuGetAudit (all) を有効化。Pkcs を修正版に固定"
+        ]
+       ],
+       "head": "項目"
+      }
+     ]
+    },
+    {
+     "title": "ログ・エラー処理",
+     "blocks": [
+      {
+       "items": [
+        [
+         "取得",
+         "取得元ごとの成否・件数・本文の SHA-256 を t_fetch_result に記録。1 か所の失敗で他を止めない"
+        ],
+        [
+         "実行環境",
+         "作成・最新化の進行ログを t_environment_history.message に保存。失敗・中止時は前の版を残す"
+        ],
+        [
+         "生成",
+         "失敗は状態の行に「生成できませんでした: 理由」"
+        ],
+        [
+         "起動計測",
+         "環境変数 LANGGENLAB_TRACE のファイルに各段の時間を追記"
+        ]
+       ],
+       "head": "項目"
+      }
+     ]
+    },
+    {
+     "title": "可用性",
+     "blocks": [
+      {
+       "p": "単一 PC の単一利用者向け。データは SQL Server に保存され、バックアップは SQL Server の通常の方法による (アプリにバックアップ機能は無い)。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "設定",
+   "sections": [
+    {
+     "title": "設定項目",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "設定",
+         "場所",
+         "既定値"
+        ],
+        "rows": [
+         [
+          "接続文字列",
+          "appsettings.json ConnectionStrings:LangGenLab",
+          "Server=.\\SQLEXPRESS;Database=LangGenLabDb;Integrated Security=true;TrustServerCertificate=true;Encrypt=false;Connect Timeout=15"
+         ],
+         [
+          "起動計測",
+          "環境変数 LANGGENLAB_TRACE",
+          "未設定 (計測しない)"
+         ],
+         [
+          "データフォルダー",
+          "固定 (%LOCALAPPDATA%\\LangGenLab)",
+          "－"
+         ],
+         [
+          "プレビュー版・入れ直す",
+          "⑧ のチェックボックス (保存しない)",
+          "OFF"
+         ],
+         [
+          "最適化・実行",
+          "③ のチェックボックス (保存しない)",
+          "最適化 OFF・実行 ON"
+         ]
+        ],
+        "widths": [
+         "34mm",
+         "58mm",
+         "88mm"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ビルド・配置・運用",
+   "sections": [
+    {
+     "title": "ビルドとテスト",
+     "blocks": [
+      {
+       "code": "dotnet build LangGenLab.sln\ndotnet test tests/LangGenLab.Tests\ndotnet publish src/LangGenLab.App -c Release   # framework-dependent"
+      }
+     ]
+    },
+    {
+     "title": "配置と起動",
+     "blocks": [
+      {
+       "ul": [
+        "発行物を %LOCALAPPDATA%\\Programs\\LangGenLab に置き、デスクトップにショートカット「コード生成ラボ」を作る (README の記載)。",
+        "初回起動で DB と表を作り、同梱の定義を投入する。",
+        "定義の更新は手動 (⑥ または --update)。実行環境は ⑧ または --env-install。"
+       ]
+      },
+      {
+       "note": "インストーラーのプロジェクトはソリューションに含まれていない。"
+      }
+     ]
+    },
+    {
+     "title": "バックアップ",
+     "blocks": [
+      {
+       "p": "LangGenLabDb を SQL Server のバックアップで保存する。定義は --export-seed で JSON に書き出せる。"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "テスト",
+   "sections": [
+    {
+     "title": "テストの種類と件数",
+     "blocks": [
+      {
+       "table": {
+        "head": [
+         "ファイル",
+         "内容",
+         "件数 (README)"
+        ],
+        "rows": [
+         [
+          "ParserTests.cs",
+          "26 取得元の読み取りを Fixtures の公式ページ実物で確認",
+          "42"
+         ],
+         [
+          "DatabaseTests.cs",
+          "本物の SQL Server で取得→差分→反映→2 回目差分なし、追加・削除・区分変更・版の種類、壊れたページで定義が消えない、取得失敗の記録、seed 投入、実行環境の記録",
+          "7"
+         ],
+         [
+          "GenerationTests.cs",
+          "12 言語 72 レッスンを本物で生成・実行 (エラーなし・行対応あり・終了コード 0)、エラー回復、最適化の有無",
+          "75"
+         ],
+         [
+          "EnvironmentTests.cs",
+          "各配布元の形の読み方、ハッシュ不一致で使わない、zip 展開、状態判定、アプリ専用の優先",
+          "9"
+         ],
+         [
+          "NativeOutputTests.cs",
+          "go -S/-m、rustc LLVM IR と診断、ruby --dump=insns、phpdbg、PL/SQL の書き換えと PL/Scope の行対応",
+          "6"
+         ],
+         [
+          "LexingTests.cs ほか",
+          "字句解析・構造解析・ソースマップ・レッスンの整合性",
+          "24"
+         ]
+        ],
+        "widths": [
+         "40mm",
+         "112mm",
+         "28mm"
+        ]
+       }
+      },
+      {
+       "p": "合計 163 件 (README: 2026-10-24 全件合格、約 6 分)。ソース上の属性は [Fact] 57・[Theory] 3 (MemberData/InlineData で展開)。生成テストは各実行環境と Docker の Oracle コンテナーを要する。"
+      },
+      {
+       "code": "dotnet test tests/LangGenLab.Tests"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "制約事項・既知の課題",
+   "sections": [
+    {
+     "title": "制約事項",
+     "blocks": [
+      {
+       "ul": [
+        "Java の版は公式の仕様一覧に公開日が無いため、年表は版の順に並べる。",
+        "PowerShell は AST の先 (LINQ 式ツリー→IL) が内部の仕組みのため、AST とトークンを生成物として見せる。",
+        "rustc の安定版は MIR にソースの行を付けず構文木も出せない。行対応は LLVM IR で、構文の木は本アプリの簡易構造で表す。PHP も構文木を外に出す標準の方法が無い。",
+        "PL/SQL の構文木 (DIANA) はデータベースの外から読めないため、PL/Scope の宣言と参照の入れ子を木として見せる。",
+        "Oracle のイメージ (約 850 MB) は回線によって取得に長時間かかる (README では約 2 時間)。",
+        "プレビュー版の作成は、最新版の確認までは実際の配布元で確かめたが、導入は未確認 (README)。",
+        "画面の［STEP 2 反映する］は自動撮影では押していない (反映処理は DB のテストと --update --apply-all で確認済み、README)。"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "ソースファイル一覧",
+   "sections": [
+    {
+     "title": "ファイルと役割",
+     "blocks": [
+      {
+       "items": [
+        [
+         "LangGenLab.sln",
+         "ソリューション (App・Core・Tests の 3 プロジェクト)"
+        ],
+        [
+         "src/LangGenLab.App/Program.cs",
+         "入口。引数の解釈 (CLI)・DB 準備・画面起動"
+        ],
+        [
+         "src/LangGenLab.App/MainForm.cs",
+         "メイン画面 (上端の帯・言語一覧・8 タブ・状態表示)"
+        ],
+        [
+         "src/LangGenLab.App/AppServices.cs",
+         "DB・生成・定義・実行環境の部品の束ね、起動時の準備 (Prepare)、起動計測"
+        ],
+        [
+         "src/LangGenLab.App/ScreenTour.cs",
+         "--shots の自動撮影"
+        ],
+        [
+         "src/LangGenLab.App/UiTheme.cs",
+         "色・フォント・ボタン・グリッドの共通部品、URL を開く"
+        ],
+        [
+         "src/LangGenLab.App/Views/OverviewViews.cs",
+         "① 全体図・② 言語の構造・④ 言語の比較"
+        ],
+        [
+         "src/LangGenLab.App/Views/GenerationView.cs",
+         "③ 生成の過程"
+        ],
+        [
+         "src/LangGenLab.App/Views/VersionsView.cs",
+         "⑤ 版の歴史"
+        ],
+        [
+         "src/LangGenLab.App/Views/UpdateView.cs",
+         "⑥ 定義の更新"
+        ],
+        [
+         "src/LangGenLab.App/Views/ChangeHistoryView.cs",
+         "⑦ 更新履歴"
+        ],
+        [
+         "src/LangGenLab.App/Views/EnvironmentView.cs",
+         "⑧ 実行環境"
+        ],
+        [
+         "src/LangGenLab.App/Controls/CodeEditor.cs・GeneratedList.cs",
+         "色分けエディター、生成物の一覧 (ソース行番号つき)"
+        ],
+        [
+         "src/LangGenLab.App/Diagrams/*.cs (8)",
+         "図の描画: DiagramControl (基底)・FamilyMap・Structure・Pipeline・TokenStrip・Tree・Correspondence・Timeline"
+        ],
+        [
+         "src/LangGenLab.Core/Catalog/LanguageCatalog.cs",
+         "12 言語の説明・生成の段・字句の規則"
+        ],
+        [
+         "src/LangGenLab.Core/Catalog/LessonCatalog*.cs (4)",
+         "レッスン 72 本 (Microsoft・Oracle・OSS) と版番号"
+        ],
+        [
+         "src/LangGenLab.Core/Data/*.cs・Schema.sql",
+         "SqlDatabase (接続・作成)・DefinitionRepository・CatalogRepository・EnvironmentRepository・DDL"
+        ],
+        [
+         "src/LangGenLab.Core/Sources/*.cs",
+         "取得元カタログ・HTTP 取得・差分・更新サービス・テキスト処理"
+        ],
+        [
+         "src/LangGenLab.Core/Sources/Parsers/*.cs (3)",
+         "Microsoft・Oracle・OSS の公式ページの読み取り"
+        ],
+        [
+         "src/LangGenLab.Core/Generation/*.cs",
+         "生成サービス・各言語の生成器・IL 逆アセンブラー・ソースマップ・プロセス実行・ツール探索"
+        ],
+        [
+         "src/LangGenLab.Core/Generation/Helpers/*",
+         "外部ツールに渡す補助スクリプト (Java・Go・PHP・PowerShell・Python・Ruby)"
+        ],
+        [
+         "src/LangGenLab.Core/Environments/*.cs",
+         "実行環境の定義 11 種・ダウンロード・照合・展開・導入・Oracle コンテナー管理"
+        ],
+        [
+         "src/LangGenLab.Core/Lexing/*.cs",
+         "DB の定義を使う字句解析 (GenericLexer)・ブロックの入れ子 (BlockTreeBuilder)"
+        ],
+        [
+         "src/LangGenLab.Core/Models/*.cs",
+         "言語・レッスン・定義・生成結果・版の並べ方のモデル"
+        ],
+        [
+         "src/LangGenLab.Core/Seed/seed.json・SeedFile.cs",
+         "同梱の初期定義 (2026-10-24 取得、3,373 件) と読み書き"
+        ],
+        [
+         "tests/LangGenLab.Tests/*.cs・Fixtures",
+         "xUnit テストと、公式ページの実物 (2026-10-24 取得)"
+        ]
+       ],
+       "head": "ファイル"
+      }
+     ]
+    }
+   ],
+   "appendix": true
+  }
+ ]
+}
